@@ -2,1095 +2,14 @@
 
 use iguana_runtime::{
     arena::Arena,
-    char_set::{CharRange, CharSet},
-    dfa::{Dfa, State},
+    char_set::{Alphabet, CharRange, CharSet},
     ids::TerminalId,
     input::Input,
     prediction::{AlternativeSet, Prediction},
-    scanner::{Lookup, MatchMemo, Scanner, TerminalSet},
+    scanner::{LiteralTrie, Lookup, MatchMemo, Scanner, TerminalSet},
+    utils::bit_set::BitSet,
 };
 const MATCH_MEMO_WORDS: usize = 1;
-static DFA_0: Dfa = Dfa::new(&[
-    State::new(
-        &[
-            ('A', 'Z', 1),
-            ('_', '_', 1),
-            ('a', 'a', 2),
-            ('b', 'b', 1),
-            ('c', 'c', 3),
-            ('d', 'd', 1),
-            ('e', 'e', 4),
-            ('f', 'f', 5),
-            ('g', 'h', 1),
-            ('i', 'i', 6),
-            ('j', 'm', 1),
-            ('n', 'n', 7),
-            ('o', 'o', 8),
-            ('p', 'p', 9),
-            ('q', 'q', 1),
-            ('r', 'r', 10),
-            ('s', 's', 11),
-            ('t', 't', 12),
-            ('u', 'u', 1),
-            ('v', 'v', 13),
-            ('w', 'w', 14),
-            ('x', 'z', 1),
-        ],
-        None,
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'm', 15),
-            ('n', 'n', 16),
-            ('o', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'k', 15),
-            ('l', 'l', 17),
-            ('m', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'k', 15),
-            ('l', 'l', 18),
-            ('m', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'a', 19),
-            ('b', 'n', 15),
-            ('o', 'o', 20),
-            ('p', 't', 15),
-            ('u', 'u', 21),
-            ('v', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'e', 15),
-            ('f', 'f', 22),
-            ('g', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'h', 15),
-            ('i', 'i', 23),
-            ('j', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'q', 15),
-            ('r', 'r', 24),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'q', 15),
-            ('r', 'r', 25),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'd', 15),
-            ('e', 'e', 26),
-            ('f', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 't', 15),
-            ('u', 'u', 27),
-            ('v', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'g', 15),
-            ('h', 'h', 28),
-            ('i', 'q', 15),
-            ('r', 'r', 29),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'a', 30),
-            ('b', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'g', 15),
-            ('h', 'h', 31),
-            ('i', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'c', 15),
-            ('d', 'd', 32),
-            ('e', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'a', 33),
-            ('b', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'r', 15),
-            ('s', 's', 34),
-            ('t', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'k', 15),
-            ('l', 'l', 35),
-            ('m', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'q', 15),
-            ('r', 'r', 36),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'm', 15),
-            ('n', 'n', 37),
-            ('o', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'k', 15),
-            ('l', 'l', 38),
-            ('m', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'h', 15),
-            ('i', 'i', 39),
-            ('j', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 's', 15),
-            ('t', 't', 40),
-            ('u', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'o', 15),
-            ('p', 'p', 41),
-            ('q', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'h', 15),
-            ('i', 'i', 42),
-            ('j', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 't', 15),
-            ('u', 'u', 43),
-            ('v', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'q', 15),
-            ('r', 'r', 44),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'h', 15),
-            ('i', 'i', 45),
-            ('j', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'r', 15),
-            ('s', 's', 46),
-            ('t', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'd', 15),
-            ('e', 'e', 47),
-            ('f', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'r', 15),
-            ('s', 's', 48),
-            ('t', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'm', 15),
-            ('n', 'n', 49),
-            ('o', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 't', 15),
-            ('u', 'u', 50),
-            ('v', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'd', 15),
-            ('e', 'e', 51),
-            ('f', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'r', 15),
-            ('s', 's', 52),
-            ('t', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'd', 15),
-            ('e', 'e', 53),
-            ('f', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'k', 15),
-            ('l', 'l', 54),
-            ('m', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'r', 15),
-            ('s', 's', 55),
-            ('t', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'd', 15),
-            ('e', 'e', 56),
-            ('f', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 's', 15),
-            ('t', 't', 57),
-            ('u', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'q', 15),
-            ('r', 'r', 58),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'q', 15),
-            ('r', 'r', 59),
-            ('s', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'd', 15),
-            ('e', 'e', 60),
-            ('f', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'm', 15),
-            ('n', 'n', 61),
-            ('o', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-    State::new_excluded(
-        &[
-            ('0', '9', 15),
-            ('A', 'Z', 15),
-            ('_', '_', 15),
-            ('a', 'z', 15),
-        ],
-        Some(TerminalId(0)),
-    ),
-]);
-static DFA_1: Dfa = Dfa::new(&[
-    State::new(
-        &[
-            ('a', 'a', 1),
-            ('c', 'c', 2),
-            ('e', 'e', 3),
-            ('f', 'f', 4),
-            ('i', 'i', 5),
-            ('n', 'n', 6),
-            ('o', 'o', 7),
-            ('p', 'p', 8),
-            ('r', 'r', 9),
-            ('s', 's', 10),
-            ('t', 't', 11),
-            ('v', 'v', 12),
-            ('w', 'w', 13),
-        ],
-        None,
-    ),
-    State::new(&[('n', 'n', 14)], None),
-    State::new(&[('l', 'l', 15)], None),
-    State::new(&[('l', 'l', 16)], None),
-    State::new(&[('a', 'a', 17), ('o', 'o', 18), ('u', 'u', 19)], None),
-    State::new(&[('f', 'f', 20)], None),
-    State::new(&[('i', 'i', 21)], None),
-    State::new(&[('r', 'r', 22)], None),
-    State::new(&[('r', 'r', 23)], None),
-    State::new(&[('e', 'e', 24)], None),
-    State::new(&[('u', 'u', 25)], None),
-    State::new(&[('h', 'h', 26), ('r', 'r', 27)], None),
-    State::new(&[('a', 'a', 28)], None),
-    State::new(&[('h', 'h', 29)], None),
-    State::new(&[('d', 'd', 30)], None),
-    State::new(&[('a', 'a', 31)], None),
-    State::new(&[('s', 's', 32)], None),
-    State::new(&[('l', 'l', 33)], None),
-    State::new(&[('r', 'r', 34)], None),
-    State::new(&[('n', 'n', 35)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('l', 'l', 36)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('i', 'i', 37)], None),
-    State::new(&[('t', 't', 38)], None),
-    State::new(&[('p', 'p', 39)], None),
-    State::new(&[('i', 'i', 40)], None),
-    State::new(&[('u', 'u', 41)], None),
-    State::new(&[('r', 'r', 42)], None),
-    State::new(&[('i', 'i', 43)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('s', 's', 44)], None),
-    State::new(&[('e', 'e', 45)], None),
-    State::new(&[('s', 's', 46)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('n', 'n', 47)], None),
-    State::new(&[('u', 'u', 48)], None),
-    State::new(&[('e', 'e', 49)], None),
-    State::new(&[('s', 's', 50)], None),
-    State::new(&[('e', 'e', 51)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('l', 'l', 52)], None),
-    State::new(&[('s', 's', 53)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('e', 'e', 54)], None),
-    State::new(&[('t', 't', 55)], None),
-    State::new(&[('r', 'r', 56)], None),
-    State::new(&[('r', 'r', 57)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('e', 'e', 58)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[('n', 'n', 59)], None),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-    State::new(&[], Some(TerminalId(1))),
-]);
-static DFA_2: Dfa = Dfa::new(&[
-    State::new(&[('e', 'e', 1)], None),
-    State::new(&[('l', 'l', 2)], None),
-    State::new(&[('s', 's', 3)], None),
-    State::new(&[('e', 'e', 4)], None),
-    State::new(&[], Some(TerminalId(2))),
-]);
-static DFA_3: Dfa = Dfa::new(&[
-    State::new(&[('0', '9', 1)], None),
-    State::new(&[('.', '.', 2), ('0', '9', 1)], Some(TerminalId(3))),
-    State::new(&[('0', '9', 3)], None),
-    State::new(&[('0', '9', 3)], Some(TerminalId(3))),
-]);
-static DFA_4: Dfa = Dfa::new(&[
-    State::new(&[('"', '"', 1)], None),
-    State::new(
-        &[
-            ('\0', '!', 2),
-            ('"', '"', 3),
-            ('#', '\u{d7ff}', 2),
-            ('\u{e000}', '\u{10ffff}', 2),
-        ],
-        None,
-    ),
-    State::new(
-        &[
-            ('\0', '!', 2),
-            ('"', '"', 3),
-            ('#', '\u{d7ff}', 2),
-            ('\u{e000}', '\u{10ffff}', 2),
-        ],
-        None,
-    ),
-    State::new(&[], Some(TerminalId(4))),
-]);
-static DFA_5: Dfa = Dfa::new(&[
-    State::new(
-        &[
-            ('\t', '\t', 1),
-            ('\n', '\n', 1),
-            ('\r', '\r', 1),
-            (' ', ' ', 1),
-            ('/', '/', 2),
-        ],
-        Some(TerminalId(5)),
-    ),
-    State::new(
-        &[
-            ('\t', '\t', 1),
-            ('\n', '\n', 1),
-            ('\r', '\r', 1),
-            (' ', ' ', 1),
-            ('/', '/', 2),
-        ],
-        Some(TerminalId(5)),
-    ),
-    State::new(&[('/', '/', 3)], None),
-    State::new(
-        &[
-            ('\0', '\u{8}', 4),
-            ('\t', '\t', 5),
-            ('\n', '\n', 1),
-            ('\u{b}', '\u{c}', 4),
-            ('\r', '\r', 5),
-            ('\u{e}', '\u{1f}', 4),
-            (' ', ' ', 5),
-            ('!', '.', 4),
-            ('/', '/', 6),
-            ('0', '\u{d7ff}', 4),
-            ('\u{e000}', '\u{10ffff}', 4),
-        ],
-        Some(TerminalId(5)),
-    ),
-    State::new(
-        &[
-            ('\0', '\u{8}', 4),
-            ('\t', '\t', 5),
-            ('\n', '\n', 1),
-            ('\u{b}', '\u{c}', 4),
-            ('\r', '\r', 5),
-            ('\u{e}', '\u{1f}', 4),
-            (' ', ' ', 5),
-            ('!', '.', 4),
-            ('/', '/', 6),
-            ('0', '\u{d7ff}', 4),
-            ('\u{e000}', '\u{10ffff}', 4),
-        ],
-        Some(TerminalId(5)),
-    ),
-    State::new(
-        &[
-            ('\0', '\u{8}', 4),
-            ('\t', '\t', 5),
-            ('\n', '\n', 1),
-            ('\u{b}', '\u{c}', 4),
-            ('\r', '\r', 5),
-            ('\u{e}', '\u{1f}', 4),
-            (' ', ' ', 5),
-            ('!', '.', 4),
-            ('/', '/', 6),
-            ('0', '\u{d7ff}', 4),
-            ('\u{e000}', '\u{10ffff}', 4),
-        ],
-        Some(TerminalId(5)),
-    ),
-    State::new(
-        &[
-            ('\0', '\u{8}', 4),
-            ('\t', '\t', 5),
-            ('\n', '\n', 1),
-            ('\u{b}', '\u{c}', 4),
-            ('\r', '\r', 5),
-            ('\u{e}', '\u{1f}', 4),
-            (' ', ' ', 5),
-            ('!', '.', 4),
-            ('/', '/', 7),
-            ('0', '\u{d7ff}', 4),
-            ('\u{e000}', '\u{10ffff}', 4),
-        ],
-        Some(TerminalId(5)),
-    ),
-    State::new(
-        &[
-            ('\0', '\u{8}', 4),
-            ('\t', '\t', 5),
-            ('\n', '\n', 1),
-            ('\u{b}', '\u{c}', 4),
-            ('\r', '\r', 5),
-            ('\u{e}', '\u{1f}', 4),
-            (' ', ' ', 5),
-            ('!', '.', 4),
-            ('/', '/', 7),
-            ('0', '\u{d7ff}', 4),
-            ('\u{e000}', '\u{10ffff}', 4),
-        ],
-        Some(TerminalId(5)),
-    ),
-]);
-static DFA_6: Dfa = Dfa::new(&[
-    State::new(&[('c', 'c', 1)], None),
-    State::new(&[('l', 'l', 2)], None),
-    State::new(&[('a', 'a', 3)], None),
-    State::new(&[('s', 's', 4)], None),
-    State::new(&[('s', 's', 5)], None),
-    State::new(&[], Some(TerminalId(6))),
-]);
-static DFA_7: Dfa = Dfa::new(&[
-    State::new(&[('<', '<', 1)], None),
-    State::new(&[], Some(TerminalId(7))),
-]);
-static DFA_8: Dfa = Dfa::new(&[
-    State::new(&[('{', '{', 1)], None),
-    State::new(&[], Some(TerminalId(8))),
-]);
-static DFA_9: Dfa = Dfa::new(&[
-    State::new(&[('}', '}', 1)], None),
-    State::new(&[], Some(TerminalId(9))),
-]);
-static DFA_10: Dfa = Dfa::new(&[
-    State::new(&[('f', 'f', 1)], None),
-    State::new(&[('u', 'u', 2)], None),
-    State::new(&[('n', 'n', 3)], None),
-    State::new(&[], Some(TerminalId(10))),
-]);
-static DFA_11: Dfa = Dfa::new(&[
-    State::new(&[('(', '(', 1)], None),
-    State::new(&[], Some(TerminalId(11))),
-]);
-static DFA_12: Dfa = Dfa::new(&[
-    State::new(&[(',', ',', 1)], None),
-    State::new(&[], Some(TerminalId(12))),
-]);
-static DFA_13: Dfa = Dfa::new(&[
-    State::new(&[(')', ')', 1)], None),
-    State::new(&[], Some(TerminalId(13))),
-]);
-static DFA_14: Dfa = Dfa::new(&[
-    State::new(&[('v', 'v', 1)], None),
-    State::new(&[('a', 'a', 2)], None),
-    State::new(&[('r', 'r', 3)], None),
-    State::new(&[], Some(TerminalId(14))),
-]);
-static DFA_15: Dfa = Dfa::new(&[
-    State::new(&[('=', '=', 1)], None),
-    State::new(&[], Some(TerminalId(15))),
-]);
-static DFA_16: Dfa = Dfa::new(&[
-    State::new(&[(';', ';', 1)], None),
-    State::new(&[], Some(TerminalId(16))),
-]);
-static DFA_17: Dfa = Dfa::new(&[
-    State::new(&[('f', 'f', 1)], None),
-    State::new(&[('o', 'o', 2)], None),
-    State::new(&[('r', 'r', 3)], None),
-    State::new(&[], Some(TerminalId(17))),
-]);
-static DFA_18: Dfa = Dfa::new(&[
-    State::new(&[('i', 'i', 1)], None),
-    State::new(&[('f', 'f', 2)], None),
-    State::new(&[], Some(TerminalId(18))),
-]);
-static DFA_19: Dfa = Dfa::new(&[
-    State::new(&[('e', 'e', 1)], None),
-    State::new(&[('l', 'l', 2)], None),
-    State::new(&[('s', 's', 3)], None),
-    State::new(&[('e', 'e', 4)], None),
-    State::new(&[], Some(TerminalId(19))),
-]);
-static DFA_20: Dfa = Dfa::new(&[
-    State::new(&[('p', 'p', 1)], None),
-    State::new(&[('r', 'r', 2)], None),
-    State::new(&[('i', 'i', 3)], None),
-    State::new(&[('n', 'n', 4)], None),
-    State::new(&[('t', 't', 5)], None),
-    State::new(&[], Some(TerminalId(20))),
-]);
-static DFA_21: Dfa = Dfa::new(&[
-    State::new(&[('r', 'r', 1)], None),
-    State::new(&[('e', 'e', 2)], None),
-    State::new(&[('t', 't', 3)], None),
-    State::new(&[('u', 'u', 4)], None),
-    State::new(&[('r', 'r', 5)], None),
-    State::new(&[('n', 'n', 6)], None),
-    State::new(&[], Some(TerminalId(21))),
-]);
-static DFA_22: Dfa = Dfa::new(&[
-    State::new(&[('w', 'w', 1)], None),
-    State::new(&[('h', 'h', 2)], None),
-    State::new(&[('i', 'i', 3)], None),
-    State::new(&[('l', 'l', 4)], None),
-    State::new(&[('e', 'e', 5)], None),
-    State::new(&[], Some(TerminalId(22))),
-]);
-static DFA_23: Dfa = Dfa::new(&[
-    State::new(&[('.', '.', 1)], None),
-    State::new(&[], Some(TerminalId(23))),
-]);
-static DFA_24: Dfa = Dfa::new(&[
-    State::new(&[('t', 't', 1)], None),
-    State::new(&[('r', 'r', 2)], None),
-    State::new(&[('u', 'u', 3)], None),
-    State::new(&[('e', 'e', 4)], None),
-    State::new(&[], Some(TerminalId(24))),
-]);
-static DFA_25: Dfa = Dfa::new(&[
-    State::new(&[('f', 'f', 1)], None),
-    State::new(&[('a', 'a', 2)], None),
-    State::new(&[('l', 'l', 3)], None),
-    State::new(&[('s', 's', 4)], None),
-    State::new(&[('e', 'e', 5)], None),
-    State::new(&[], Some(TerminalId(25))),
-]);
-static DFA_26: Dfa = Dfa::new(&[
-    State::new(&[('n', 'n', 1)], None),
-    State::new(&[('i', 'i', 2)], None),
-    State::new(&[('l', 'l', 3)], None),
-    State::new(&[], Some(TerminalId(26))),
-]);
-static DFA_27: Dfa = Dfa::new(&[
-    State::new(&[('t', 't', 1)], None),
-    State::new(&[('h', 'h', 2)], None),
-    State::new(&[('i', 'i', 3)], None),
-    State::new(&[('s', 's', 4)], None),
-    State::new(&[], Some(TerminalId(27))),
-]);
-static DFA_28: Dfa = Dfa::new(&[
-    State::new(&[('s', 's', 1)], None),
-    State::new(&[('u', 'u', 2)], None),
-    State::new(&[('p', 'p', 3)], None),
-    State::new(&[('e', 'e', 4)], None),
-    State::new(&[('r', 'r', 5)], None),
-    State::new(&[], Some(TerminalId(28))),
-]);
-static DFA_29: Dfa = Dfa::new(&[
-    State::new(&[('!', '!', 1)], None),
-    State::new(&[], Some(TerminalId(29))),
-]);
-static DFA_30: Dfa = Dfa::new(&[
-    State::new(&[('-', '-', 1)], None),
-    State::new(&[], Some(TerminalId(30))),
-]);
-static DFA_31: Dfa = Dfa::new(&[
-    State::new(&[('*', '*', 1)], None),
-    State::new(&[], Some(TerminalId(31))),
-]);
-static DFA_32: Dfa = Dfa::new(&[
-    State::new(&[('/', '/', 1)], None),
-    State::new(&[], Some(TerminalId(32))),
-]);
-static DFA_33: Dfa = Dfa::new(&[
-    State::new(&[('+', '+', 1)], None),
-    State::new(&[], Some(TerminalId(33))),
-]);
-static DFA_34: Dfa = Dfa::new(&[
-    State::new(&[('>', '>', 1)], None),
-    State::new(&[], Some(TerminalId(34))),
-]);
-static DFA_35: Dfa = Dfa::new(&[
-    State::new(&[('>', '>', 1)], None),
-    State::new(&[('=', '=', 2)], None),
-    State::new(&[], Some(TerminalId(35))),
-]);
-static DFA_36: Dfa = Dfa::new(&[
-    State::new(&[('<', '<', 1)], None),
-    State::new(&[('=', '=', 2)], None),
-    State::new(&[], Some(TerminalId(36))),
-]);
-static DFA_37: Dfa = Dfa::new(&[
-    State::new(&[('=', '=', 1)], None),
-    State::new(&[('=', '=', 2)], None),
-    State::new(&[], Some(TerminalId(37))),
-]);
-static DFA_38: Dfa = Dfa::new(&[
-    State::new(&[('!', '!', 1)], None),
-    State::new(&[('=', '=', 2)], None),
-    State::new(&[], Some(TerminalId(38))),
-]);
-static DFA_39: Dfa = Dfa::new(&[
-    State::new(&[('a', 'a', 1)], None),
-    State::new(&[('n', 'n', 2)], None),
-    State::new(&[('d', 'd', 3)], None),
-    State::new(&[], Some(TerminalId(39))),
-]);
-static DFA_40: Dfa = Dfa::new(&[
-    State::new(&[('o', 'o', 1)], None),
-    State::new(&[('r', 'r', 2)], None),
-    State::new(&[], Some(TerminalId(40))),
-]);
-static DFA_41: Dfa = Dfa::new(&[
-    State::new(
-        &[('0', '9', 1), ('A', 'Z', 1), ('_', '_', 1), ('a', 'z', 1)],
-        None,
-    ),
-    State::new(&[], Some(TerminalId(41))),
-]);
 // Indexed by terminal id. `TERMINAL_FIRST_CHARS[t]` holds the characters that can begin a
 // match of the terminal `t`. A nullable terminal can match at every position, so its entry
 // holds every character. `match_token` tests the character at a position against it before
@@ -1279,364 +198,846 @@ static MATCH_ANY_FIRST_CHARS: [CharSet; 40] = [
     CharSet::new(0x7fffffe87fffffe0000000000000000, &[]),
     CharSet::new(0x100000000000, &[]),
 ];
-static MATCH_ANY_MASKS: [[u64; MATCH_MEMO_WORDS]; 40] = [
-    [8796093022240],
-    [8798231482233],
-    [2199023255552],
-    [8798231547769],
-    [8798232006521],
-    [4],
-    [10994051037344],
-    [8796093022752],
-    [8796093022496],
-    [8796093022753],
-    [8796093034528],
-    [8796093030432],
-    [8796093087776],
-    [8798223796281],
-    [8796093095968],
-    [8796093022208],
-    [256],
-    [512],
-    [8192],
-    [65536],
-    [2130774073],
-    [524288],
-    [2048],
-    [8388608],
-    [2147483648],
-    [4294967296],
-    [8589934592],
-    [1073741824],
-    [17179869184],
-    [34359738368],
-    [128],
-    [68719476736],
-    [137438953472],
-    [274877906944],
-    [549755813888],
-    [1099511627776],
-    [32768],
-    [2138459481],
-    [1],
-    [4096],
+static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 40] = [
+    BitSet::from_members(&[5, 43]),
+    BitSet::from_members(&[
+        0, 3, 4, 5, 6, 8, 9, 10, 11, 14, 17, 18, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 43,
+    ]),
+    BitSet::from_members(&[41]),
+    BitSet::from_members(&[
+        0, 3, 4, 5, 6, 8, 9, 10, 11, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 43,
+    ]),
+    BitSet::from_members(&[
+        0, 3, 4, 5, 6, 8, 9, 10, 11, 14, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 43,
+    ]),
+    BitSet::from_members(&[2]),
+    BitSet::from_members(&[
+        5, 7, 11, 12, 13, 15, 16, 23, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 43,
+    ]),
+    BitSet::from_members(&[5, 9, 43]),
+    BitSet::from_members(&[5, 8, 43]),
+    BitSet::from_members(&[0, 5, 9, 43]),
+    BitSet::from_members(&[5, 12, 13, 43]),
+    BitSet::from_members(&[5, 13, 43]),
+    BitSet::from_members(&[5, 16, 43]),
+    BitSet::from_members(&[0, 3, 4, 5, 11, 16, 24, 25, 26, 27, 28, 29, 30, 43]),
+    BitSet::from_members(&[5, 13, 16, 43]),
+    BitSet::from_members(&[43]),
+    BitSet::from_members(&[8]),
+    BitSet::from_members(&[9]),
+    BitSet::from_members(&[13]),
+    BitSet::from_members(&[16]),
+    BitSet::from_members(&[0, 3, 4, 5, 11, 16, 24, 25, 26, 27, 28, 29, 30]),
+    BitSet::from_members(&[19]),
+    BitSet::from_members(&[11]),
+    BitSet::from_members(&[23]),
+    BitSet::from_members(&[31]),
+    BitSet::from_members(&[32]),
+    BitSet::from_members(&[33]),
+    BitSet::from_members(&[30]),
+    BitSet::from_members(&[34]),
+    BitSet::from_members(&[35]),
+    BitSet::from_members(&[7]),
+    BitSet::from_members(&[36]),
+    BitSet::from_members(&[37]),
+    BitSet::from_members(&[38]),
+    BitSet::from_members(&[39]),
+    BitSet::from_members(&[40]),
+    BitSet::from_members(&[15]),
+    BitSet::from_members(&[
+        0, 3, 4, 6, 8, 10, 11, 14, 17, 18, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30,
+    ]),
+    BitSet::from_members(&[0]),
+    BitSet::from_members(&[12]),
 ];
 // Indexed by ASCII character. `FIRST_CHAR_MASKS[c]` is a bitset indexed by terminal id, and
 // the bit of a terminal is set if the terminal can begin with the character `c`. It holds
 // the same information as `TERMINAL_FIRST_CHARS`, inverted. `match_any` clears the bits of
 // the terminals of a set that cannot begin with the character at a position, so
 // `match_any_untried` visits only the terminals that can match there.
-static FIRST_CHAR_MASKS: [[u64; MATCH_MEMO_WORDS]; 128] = [
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [275414777888],
-    [48],
-    [32],
-    [32],
-    [32],
-    [32],
-    [32],
-    [2080],
-    [8224],
-    [2147483680],
-    [8589934624],
-    [4128],
-    [1073741856],
-    [8388640],
-    [4294967328],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [2199023255592],
-    [32],
-    [65568],
-    [68719476896],
-    [137438986272],
-    [51539607584],
-    [32],
-    [32],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [32],
-    [32],
-    [32],
-    [32],
-    [2199023255585],
-    [32],
-    [2748779069475],
-    [2199023255585],
-    [2199023255651],
-    [2199023255585],
-    [2199023779879],
-    [2199056942115],
-    [2199023255585],
-    [2199023255585],
-    [2199023517731],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [2199090364451],
-    [3298534883363],
-    [2199024304163],
-    [2199023255585],
-    [2199025352739],
-    [2199291691043],
-    [2199174250531],
-    [2199023255585],
-    [2199023271971],
-    [2199027449891],
-    [2199023255585],
-    [2199023255585],
-    [2199023255585],
-    [288],
-    [32],
-    [544],
-    [32],
-    [32],
+static FIRST_CHAR_MASKS: [BitSet<MATCH_MEMO_WORDS>; 128] = [
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5, 29, 38]),
+    BitSet::from_members(&[4, 5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5, 11]),
+    BitSet::from_members(&[5, 13]),
+    BitSet::from_members(&[5, 31]),
+    BitSet::from_members(&[5, 33]),
+    BitSet::from_members(&[5, 12]),
+    BitSet::from_members(&[5, 30]),
+    BitSet::from_members(&[5, 23]),
+    BitSet::from_members(&[5, 32]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[3, 5, 41]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5, 16]),
+    BitSet::from_members(&[5, 7, 36]),
+    BitSet::from_members(&[5, 15, 37]),
+    BitSet::from_members(&[5, 34, 35]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[0, 1, 5, 39, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 1, 5, 6, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 1, 2, 5, 19, 41]),
+    BitSet::from_members(&[0, 1, 5, 10, 17, 25, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 1, 5, 18, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 1, 5, 26, 41]),
+    BitSet::from_members(&[0, 1, 5, 40, 41]),
+    BitSet::from_members(&[0, 1, 5, 20, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 1, 5, 21, 41]),
+    BitSet::from_members(&[0, 1, 5, 28, 41]),
+    BitSet::from_members(&[0, 1, 5, 24, 27, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 1, 5, 14, 41]),
+    BitSet::from_members(&[0, 1, 5, 22, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[0, 5, 41]),
+    BitSet::from_members(&[5, 8]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5, 9]),
+    BitSet::from_members(&[5]),
+    BitSet::from_members(&[5]),
 ];
+// 0: and
+// 1: class
+// 2: else
+// 3: false
+// 4: for
+// 5: fun
+// 6: if
+// 7: nil
+// 8: or
+// 9: print
+// 10: return
+// 11: super
+// 12: this
+// 13: true
+// 14: var
+// 15: while
+static LITERAL_TRIE: LiteralTrie = LiteralTrie {
+    max_len: 6,
+    alphabet: Alphabet::from_chars(b"acdefhilnoprstuvw"),
+    transitions: &[
+        1, 4, 0, 9, 13, 0, 22, 0, 24, 27, 29, 34, 40, 45, 0, 52, 55, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 0, 0, 0, 0, 0, 0, 0, 0, 18, 0, 0, 0, 0, 20,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 16, 0, 0, 0, 0, 0, 0, 0, 17, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 19, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 21, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 23, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 25, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 28, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 30, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 32,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 36, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        37, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 39,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 41, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 42, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 43, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 44, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 46, 0, 0, 0, 0,
+        0, 49, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 47, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 50, 0, 0, 0, 0, 0, 51, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 54, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 57, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 58, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        0, 0, 0, 0, 0,
+    ],
+    accepts: &[
+        None,
+        None,
+        None,
+        Some(0),
+        None,
+        None,
+        None,
+        None,
+        Some(1),
+        None,
+        None,
+        None,
+        Some(2),
+        None,
+        None,
+        None,
+        None,
+        Some(3),
+        None,
+        Some(4),
+        None,
+        Some(5),
+        None,
+        Some(6),
+        None,
+        None,
+        Some(7),
+        None,
+        Some(8),
+        None,
+        None,
+        None,
+        None,
+        Some(9),
+        None,
+        None,
+        None,
+        None,
+        None,
+        Some(10),
+        None,
+        None,
+        None,
+        None,
+        Some(11),
+        None,
+        None,
+        None,
+        Some(12),
+        None,
+        None,
+        Some(13),
+        None,
+        None,
+        Some(14),
+        None,
+        None,
+        None,
+        None,
+        Some(15),
+    ],
+};
+static LITERAL_SET_1: BitSet<1> =
+    BitSet::from_members(&[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 pub struct LoxScanner<'i, 'arena> {
     pub input: &'i Input,
-    vec_arena: &'arena Arena,
     memo: MatchMemo<'arena, MATCH_MEMO_WORDS>,
 }
 impl<'i, 'arena> LoxScanner<'i, 'arena> {
     pub fn new(input: &'i Input, vec_arena: &'arena Arena) -> Self {
         let memo = MatchMemo::new(input.len() as usize, vec_arena);
-        Self {
-            input,
-            vec_arena,
-            memo,
-        }
+        Self { input, memo }
     }
     // Id = [a-z A-Z _][a-z A-Z _ 0-9]* \ Keyword
     pub fn match_terminal_0(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_0, input_index)
+        let end = self.scan_dfa_0(input_index, self.input.len())?;
+        if let Some(index) = LITERAL_TRIE.index_of(self.input, input_index, end)
+            && (LITERAL_SET_1.contains(index))
+        {
+            return None;
+        }
+        Some(end)
     }
     // Keyword = (and|class|else|false|for|fun|if|nil|or|print|return|super|this|true|var|while)
     pub fn match_terminal_1(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_1, input_index)
+        LITERAL_TRIE.longest_match(self.input, input_index, &LITERAL_SET_1)
     }
     // Else = else
     pub fn match_terminal_2(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_2, input_index)
+        self.input.match_literal(input_index, b"else")
     }
     // Number = [0-9]+([.][0-9]+)?
     pub fn match_terminal_3(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_3, input_index)
+        self.scan_dfa_3(input_index, self.input.len())
     }
     // String = [\"]![\"]*[\"]
     pub fn match_terminal_4(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_4, input_index)
+        self.scan_dfa_4(input_index, self.input.len())
     }
     // Layout = ([ \t \r \n]|//![\n]*)*
     pub fn match_terminal_5(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_5, input_index)
+        self.scan_dfa_5(input_index, self.input.len())
     }
     // "class" = class
     pub fn match_terminal_6(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_6, input_index)
+        self.input.match_literal(input_index, b"class")
     }
     // "<" = <
     pub fn match_terminal_7(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_7, input_index)
+        self.input.match_literal(input_index, b"<")
     }
     // "{" = {
     pub fn match_terminal_8(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_8, input_index)
+        self.input.match_literal(input_index, b"{")
     }
     // "}" = }
     pub fn match_terminal_9(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_9, input_index)
+        self.input.match_literal(input_index, b"}")
     }
     // "fun" = fun
     pub fn match_terminal_10(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_10, input_index)
+        self.input.match_literal(input_index, b"fun")
     }
     // "(" = (
     pub fn match_terminal_11(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_11, input_index)
+        self.input.match_literal(input_index, b"(")
     }
     // "," = ,
     pub fn match_terminal_12(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_12, input_index)
+        self.input.match_literal(input_index, b",")
     }
     // ")" = )
     pub fn match_terminal_13(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_13, input_index)
+        self.input.match_literal(input_index, b")")
     }
     // "var" = var
     pub fn match_terminal_14(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_14, input_index)
+        self.input.match_literal(input_index, b"var")
     }
     // "=" = =
     pub fn match_terminal_15(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_15, input_index)
+        self.input.match_literal(input_index, b"=")
     }
     // ";" = ;
     pub fn match_terminal_16(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_16, input_index)
+        self.input.match_literal(input_index, b";")
     }
     // "for" = for
     pub fn match_terminal_17(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_17, input_index)
+        self.input.match_literal(input_index, b"for")
     }
     // "if" = if
     pub fn match_terminal_18(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_18, input_index)
+        self.input.match_literal(input_index, b"if")
     }
     // "else" = else
     pub fn match_terminal_19(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_19, input_index)
+        self.input.match_literal(input_index, b"else")
     }
     // "print" = print
     pub fn match_terminal_20(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_20, input_index)
+        self.input.match_literal(input_index, b"print")
     }
     // "return" = return
     pub fn match_terminal_21(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_21, input_index)
+        self.input.match_literal(input_index, b"return")
     }
     // "while" = while
     pub fn match_terminal_22(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_22, input_index)
+        self.input.match_literal(input_index, b"while")
     }
     // "." = .
     pub fn match_terminal_23(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_23, input_index)
+        self.input.match_literal(input_index, b".")
     }
     // "true" = true
     pub fn match_terminal_24(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_24, input_index)
+        self.input.match_literal(input_index, b"true")
     }
     // "false" = false
     pub fn match_terminal_25(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_25, input_index)
+        self.input.match_literal(input_index, b"false")
     }
     // "nil" = nil
     pub fn match_terminal_26(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_26, input_index)
+        self.input.match_literal(input_index, b"nil")
     }
     // "this" = this
     pub fn match_terminal_27(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_27, input_index)
+        self.input.match_literal(input_index, b"this")
     }
     // "super" = super
     pub fn match_terminal_28(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_28, input_index)
+        self.input.match_literal(input_index, b"super")
     }
     // "!" = !
     pub fn match_terminal_29(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_29, input_index)
+        self.input.match_literal(input_index, b"!")
     }
     // "-" = -
     pub fn match_terminal_30(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_30, input_index)
+        self.input.match_literal(input_index, b"-")
     }
     // "*" = *
     pub fn match_terminal_31(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_31, input_index)
+        self.input.match_literal(input_index, b"*")
     }
     // "/" = /
     pub fn match_terminal_32(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_32, input_index)
+        self.input.match_literal(input_index, b"/")
     }
     // "+" = +
     pub fn match_terminal_33(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_33, input_index)
+        self.input.match_literal(input_index, b"+")
     }
     // ">" = >
     pub fn match_terminal_34(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_34, input_index)
+        self.input.match_literal(input_index, b">")
     }
     // ">=" = >=
     pub fn match_terminal_35(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_35, input_index)
+        self.input.match_literal(input_index, b">=")
     }
     // "<=" = <=
     pub fn match_terminal_36(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_36, input_index)
+        self.input.match_literal(input_index, b"<=")
     }
     // "==" = ==
     pub fn match_terminal_37(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_37, input_index)
+        self.input.match_literal(input_index, b"==")
     }
     // "!=" = !=
     pub fn match_terminal_38(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_38, input_index)
+        self.input.match_literal(input_index, b"!=")
     }
     // "and" = and
     pub fn match_terminal_39(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_39, input_index)
+        self.input.match_literal(input_index, b"and")
     }
     // "or" = or
     pub fn match_terminal_40(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_40, input_index)
+        self.input.match_literal(input_index, b"or")
     }
     // [0-9 A-Z _ a-z] = [0-9 A-Z _ a-z]
     pub fn match_terminal_41(&self, input_index: u32) -> Option<u32> {
-        self.scan(&DFA_41, input_index)
+        self.scan_dfa_40(input_index, self.input.len())
+    }
+    #[inline]
+    fn scan_dfa_0(&self, start: u32, end: u32) -> Option<u32> {
+        let mut state: u32 = 0;
+        let mut position = start;
+        let mut last_accept = None;
+        loop {
+            match state {
+                0 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        'A'..='Z' | '_' | 'a'..='z' => 1,
+                        _ => break,
+                    };
+                }
+                1 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '0'..='9' | 'A'..='Z' | '_' | 'a'..='z' => 2,
+                        _ => break,
+                    };
+                }
+                2 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '0'..='9' | 'A'..='Z' | '_' | 'a'..='z' => 2,
+                        _ => break,
+                    };
+                }
+                _ => unreachable!(),
+            }
+            position += 1;
+        }
+        last_accept
+    }
+    #[inline]
+    fn scan_dfa_3(&self, start: u32, end: u32) -> Option<u32> {
+        let mut state: u32 = 0;
+        let mut position = start;
+        let mut last_accept = None;
+        loop {
+            match state {
+                0 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '0'..='9' => 1,
+                        _ => break,
+                    };
+                }
+                1 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '.' => 2,
+                        '0'..='9' => 1,
+                        _ => break,
+                    };
+                }
+                2 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '0'..='9' => 3,
+                        _ => break,
+                    };
+                }
+                3 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '0'..='9' => 3,
+                        _ => break,
+                    };
+                }
+                _ => unreachable!(),
+            }
+            position += 1;
+        }
+        last_accept
+    }
+    #[inline]
+    fn scan_dfa_4(&self, start: u32, end: u32) -> Option<u32> {
+        let mut state: u32 = 0;
+        let mut position = start;
+        let mut last_accept = None;
+        loop {
+            match state {
+                0 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '"' => 1,
+                        _ => break,
+                    };
+                }
+                1 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='!' | '#'..='\u{d7ff}' | '\u{e000}'..='\u{10ffff}' => 2,
+                        '"' => 3,
+                    };
+                }
+                2 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='!' | '#'..='\u{d7ff}' | '\u{e000}'..='\u{10ffff}' => 2,
+                        '"' => 3,
+                    };
+                }
+                3 => {
+                    last_accept = Some(position);
+                    break;
+                }
+                _ => unreachable!(),
+            }
+            position += 1;
+        }
+        last_accept
+    }
+    #[inline]
+    fn scan_dfa_5(&self, start: u32, end: u32) -> Option<u32> {
+        let mut state: u32 = 0;
+        let mut position = start;
+        let mut last_accept = None;
+        loop {
+            match state {
+                0 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\t' | '\n' | '\r' | ' ' => 1,
+                        '/' => 2,
+                        _ => break,
+                    };
+                }
+                1 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\t' | '\n' | '\r' | ' ' => 1,
+                        '/' => 2,
+                        _ => break,
+                    };
+                }
+                2 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '/' => 3,
+                        _ => break,
+                    };
+                }
+                3 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='\u{8}'
+                        | '\u{b}'..='\u{c}'
+                        | '\u{e}'..='\u{1f}'
+                        | '!'..='.'
+                        | '0'..='\u{d7ff}'
+                        | '\u{e000}'..='\u{10ffff}' => 4,
+                        '\t' | '\r' | ' ' => 5,
+                        '\n' => 1,
+                        '/' => 6,
+                    };
+                }
+                4 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='\u{8}'
+                        | '\u{b}'..='\u{c}'
+                        | '\u{e}'..='\u{1f}'
+                        | '!'..='.'
+                        | '0'..='\u{d7ff}'
+                        | '\u{e000}'..='\u{10ffff}' => 4,
+                        '\t' | '\r' | ' ' => 5,
+                        '\n' => 1,
+                        '/' => 6,
+                    };
+                }
+                5 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='\u{8}'
+                        | '\u{b}'..='\u{c}'
+                        | '\u{e}'..='\u{1f}'
+                        | '!'..='.'
+                        | '0'..='\u{d7ff}'
+                        | '\u{e000}'..='\u{10ffff}' => 4,
+                        '\t' | '\r' | ' ' => 5,
+                        '\n' => 1,
+                        '/' => 6,
+                    };
+                }
+                6 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='\u{8}'
+                        | '\u{b}'..='\u{c}'
+                        | '\u{e}'..='\u{1f}'
+                        | '!'..='.'
+                        | '0'..='\u{d7ff}'
+                        | '\u{e000}'..='\u{10ffff}' => 4,
+                        '\t' | '\r' | ' ' => 5,
+                        '\n' => 1,
+                        '/' => 7,
+                    };
+                }
+                7 => {
+                    last_accept = Some(position);
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '\0'..='\u{8}'
+                        | '\u{b}'..='\u{c}'
+                        | '\u{e}'..='\u{1f}'
+                        | '!'..='.'
+                        | '0'..='\u{d7ff}'
+                        | '\u{e000}'..='\u{10ffff}' => 4,
+                        '\t' | '\r' | ' ' => 5,
+                        '\n' => 1,
+                        '/' => 7,
+                    };
+                }
+                _ => unreachable!(),
+            }
+            position += 1;
+        }
+        last_accept
+    }
+    #[inline]
+    fn scan_dfa_40(&self, start: u32, end: u32) -> Option<u32> {
+        let mut state: u32 = 0;
+        let mut position = start;
+        let mut last_accept = None;
+        loop {
+            match state {
+                0 => {
+                    if position == end {
+                        break;
+                    }
+                    let Some(ch) = self.input.char_at(position) else {
+                        break;
+                    };
+                    state = match ch {
+                        '0'..='9' | 'A'..='Z' | '_' | 'a'..='z' => 1,
+                        _ => break,
+                    };
+                }
+                1 => {
+                    last_accept = Some(position);
+                    break;
+                }
+                _ => unreachable!(),
+            }
+            position += 1;
+        }
+        last_accept
     }
     // Returns true if any terminal in `set` matches at `input_index`. The memo of `match_token`
     // answers for the terminals of `set` already tried at `input_index`, and only the other
@@ -1654,25 +1055,16 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
         }
         let mask = &MATCH_ANY_MASKS[set.id];
         let (tried, matched) = self.memo.bits(input_index);
-        if mask
-            .iter()
-            .zip(matched)
-            .any(|(mask, matched)| mask & matched != 0)
-        {
+        if !mask.is_disjoint(matched) {
             return true;
         }
-        let mut untried = *mask;
-        for (word, tried) in untried.iter_mut().zip(tried) {
-            *word &= !tried;
-        }
+        let mut untried = mask.difference(tried);
         // A terminal that cannot begin with an ASCII character `c` does not match, and its bit is
         // cleared without matching it.
         if let Some(c) = c.filter(char::is_ascii) {
-            for (word, first) in untried.iter_mut().zip(&FIRST_CHAR_MASKS[c as usize]) {
-                *word &= first;
-            }
+            untried = untried.intersection(&FIRST_CHAR_MASKS[c as usize]);
         }
-        if untried.iter().all(|&word| word == 0) {
+        if untried.is_empty() {
             return false;
         }
         self.match_any_untried(untried, input_index)
@@ -1686,24 +1078,17 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
     // instructions at the start and end of the function. Kept separate, those instructions run
     // only when a terminal of the set was not tried yet.
     #[inline(never)]
-    fn match_any_untried(&mut self, untried: [u64; MATCH_MEMO_WORDS], input_index: u32) -> bool {
-        for (word, &bits) in untried.iter().enumerate() {
-            let mut bits = bits;
-            while bits != 0 {
-                let id = TerminalId((word * 64) as u16 + bits.trailing_zeros() as u16);
-                bits &= bits - 1;
-                if self.match_token(id, input_index).is_some() {
-                    return true;
-                }
-            }
-        }
-        false
+    fn match_any_untried(&mut self, untried: BitSet<MATCH_MEMO_WORDS>, input_index: u32) -> bool {
+        untried.iter_ascending().any(|id| {
+            self.match_token(TerminalId(id as u16), input_index)
+                .is_some()
+        })
     }
-    // Matches `terminal_id` at `input_index` with its DFA and records the result in the memo.
-    // `match_token` looks up the memo and calls this method on a miss.
+    // Matches `terminal_id` at `input_index` and records the result in the memo. `match_token`
+    // looks up the memo and calls this method on a miss.
     // Not inlined into `match_token`. The parser calls `match_token` very often, and most calls
     // return after the first-character test or a memo hit. This method needs its arguments again
-    // after the DFA returns, for the memo insert, and the compiler handles that with extra
+    // after the match returns, for the memo insert, and the compiler handles that with extra
     // instructions at the start and end of the function. Kept separate, those instructions run
     // only on a memo miss instead of on every call.
     #[inline(never)]
@@ -1766,9 +1151,8 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
                 unreachable!("Unknown token type: {terminal_id}");
             }
         };
-        let arena = self.vec_arena;
         match result {
-            Some(end) => self.memo.insert_match(terminal_id, input_index, end, arena),
+            Some(end) => self.memo.insert_match(terminal_id, input_index, end),
             None => self.memo.insert_fail(terminal_id, input_index),
         }
         result
@@ -1809,10 +1193,9 @@ impl Scanner for LoxScanner<'_, '_> {
             if alternatives.contains(alternative) {
                 continue;
             }
-            let (word, bit) = (terminal.index() / 64, 1u64 << (terminal.index() % 64));
-            let matches = if matched[word] & bit != 0 {
+            let matches = if matched.contains(terminal.index()) {
                 true
-            } else if tried[word] & bit != 0 {
+            } else if tried.contains(terminal.index()) {
                 false
             } else {
                 self.match_token(terminal, input_index).is_some()

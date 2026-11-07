@@ -15,2008 +15,1986 @@ pub const STATEMENT: NonterminalId = NonterminalId(4);
 pub const BLOCK: NonterminalId = NonterminalId(5);
 pub const PLUS_0: NonterminalId = NonterminalId(6);
 pub const STAR_0: NonterminalId = NonterminalId(7);
-pub const GROUP_0: NonterminalId = NonterminalId(8);
-pub const OPT_0: NonterminalId = NonterminalId(9);
-pub const PLUS_1: NonterminalId = NonterminalId(10);
-pub const STAR_1: NonterminalId = NonterminalId(11);
-pub const PLUS_2: NonterminalId = NonterminalId(12);
-pub const STAR_2: NonterminalId = NonterminalId(13);
-pub const GROUP_1: NonterminalId = NonterminalId(14);
-pub const OPT_1: NonterminalId = NonterminalId(15);
-pub const ALT_0: NonterminalId = NonterminalId(16);
-pub const OPT_2: NonterminalId = NonterminalId(17);
-pub const PLUS_3: NonterminalId = NonterminalId(18);
-pub const STAR_3: NonterminalId = NonterminalId(19);
-pub const START_PROGRAM: NonterminalId = NonterminalId(20);
-pub const START_DECLARATION: NonterminalId = NonterminalId(21);
-pub const START_FUNCTION: NonterminalId = NonterminalId(22);
-pub const START_VAR_DECL: NonterminalId = NonterminalId(23);
-pub const START_STATEMENT: NonterminalId = NonterminalId(24);
-pub const START_BLOCK: NonterminalId = NonterminalId(25);
-pub const START_EXPR: NonterminalId = NonterminalId(26);
-pub const EXPR: NonterminalId = NonterminalId(27);
+pub const OPT_0: NonterminalId = NonterminalId(8);
+pub const PLUS_1: NonterminalId = NonterminalId(9);
+pub const STAR_1: NonterminalId = NonterminalId(10);
+pub const PLUS_2: NonterminalId = NonterminalId(11);
+pub const STAR_2: NonterminalId = NonterminalId(12);
+pub const OPT_1: NonterminalId = NonterminalId(13);
+pub const ALT_0: NonterminalId = NonterminalId(14);
+pub const OPT_2: NonterminalId = NonterminalId(15);
+pub const PLUS_3: NonterminalId = NonterminalId(16);
+pub const STAR_3: NonterminalId = NonterminalId(17);
+pub const START_PROGRAM: NonterminalId = NonterminalId(18);
+pub const START_DECLARATION: NonterminalId = NonterminalId(19);
+pub const START_FUNCTION: NonterminalId = NonterminalId(20);
+pub const START_VAR_DECL: NonterminalId = NonterminalId(21);
+pub const START_STATEMENT: NonterminalId = NonterminalId(22);
+pub const START_BLOCK: NonterminalId = NonterminalId(23);
+pub const START_EXPR: NonterminalId = NonterminalId(24);
+pub const EXPR: NonterminalId = NonterminalId(25);
 pub struct LoxGrammar;
+static NONTERMINALS: [Nonterminal; 26] = [
+    Nonterminal {
+        name: "Program",
+        display_name: "Program",
+    },
+    Nonterminal {
+        name: "Declaration",
+        display_name: "Declaration",
+    },
+    Nonterminal {
+        name: "Function",
+        display_name: "Function",
+    },
+    Nonterminal {
+        name: "VarDecl",
+        display_name: "VarDecl",
+    },
+    Nonterminal {
+        name: "Statement",
+        display_name: "Statement",
+    },
+    Nonterminal {
+        name: "Block",
+        display_name: "Block",
+    },
+    Nonterminal {
+        name: "Plus_0",
+        display_name: "Declaration+",
+    },
+    Nonterminal {
+        name: "Star_0",
+        display_name: "Declaration*",
+    },
+    Nonterminal {
+        name: "Opt_0",
+        display_name: "(\"<\" Id)?",
+    },
+    Nonterminal {
+        name: "Plus_1",
+        display_name: "Function+",
+    },
+    Nonterminal {
+        name: "Star_1",
+        display_name: "Function*",
+    },
+    Nonterminal {
+        name: "Plus_2",
+        display_name: "{Id \",\"}+",
+    },
+    Nonterminal {
+        name: "Star_2",
+        display_name: "{Id \",\"}*",
+    },
+    Nonterminal {
+        name: "Opt_1",
+        display_name: "(\"=\" Expr)?",
+    },
+    Nonterminal {
+        name: "Alt_0",
+        display_name: "(VarDecl | Expr \";\" | \";\")",
+    },
+    Nonterminal {
+        name: "Opt_2",
+        display_name: "Expr?",
+    },
+    Nonterminal {
+        name: "Plus_3",
+        display_name: "{Expr \",\"}+",
+    },
+    Nonterminal {
+        name: "Star_3",
+        display_name: "{Expr \",\"}*",
+    },
+    Nonterminal {
+        name: "StartProgram",
+        display_name: "Program",
+    },
+    Nonterminal {
+        name: "StartDeclaration",
+        display_name: "Declaration",
+    },
+    Nonterminal {
+        name: "StartFunction",
+        display_name: "Function",
+    },
+    Nonterminal {
+        name: "StartVarDecl",
+        display_name: "VarDecl",
+    },
+    Nonterminal {
+        name: "StartStatement",
+        display_name: "Statement",
+    },
+    Nonterminal {
+        name: "StartBlock",
+        display_name: "Block",
+    },
+    Nonterminal {
+        name: "StartExpr",
+        display_name: "Expr(0)",
+    },
+    Nonterminal {
+        name: "Expr",
+        display_name: "Expr",
+    },
+];
+static DISPLAY_ORDER: [&str; 7] = [
+    "Program",
+    "Declaration",
+    "Function",
+    "VarDecl",
+    "Statement",
+    "Block",
+    "Expr",
+];
+static TERMINALS: [Terminal; 44] = [
+    Terminal { name: "Id" },
+    Terminal { name: "Keyword" },
+    Terminal { name: "Else" },
+    Terminal { name: "Number" },
+    Terminal { name: "String" },
+    Terminal { name: "Layout" },
+    Terminal { name: "\"class\"" },
+    Terminal { name: "\"<\"" },
+    Terminal { name: "\"{\"" },
+    Terminal { name: "\"}\"" },
+    Terminal { name: "\"fun\"" },
+    Terminal { name: "\"(\"" },
+    Terminal { name: "\",\"" },
+    Terminal { name: "\")\"" },
+    Terminal { name: "\"var\"" },
+    Terminal { name: "\"=\"" },
+    Terminal { name: "\";\"" },
+    Terminal { name: "\"for\"" },
+    Terminal { name: "\"if\"" },
+    Terminal { name: "\"else\"" },
+    Terminal { name: "\"print\"" },
+    Terminal { name: "\"return\"" },
+    Terminal { name: "\"while\"" },
+    Terminal { name: "\".\"" },
+    Terminal { name: "\"true\"" },
+    Terminal { name: "\"false\"" },
+    Terminal { name: "\"nil\"" },
+    Terminal { name: "\"this\"" },
+    Terminal { name: "\"super\"" },
+    Terminal { name: "\"!\"" },
+    Terminal { name: "\"-\"" },
+    Terminal { name: "\"*\"" },
+    Terminal { name: "\"/\"" },
+    Terminal { name: "\"+\"" },
+    Terminal { name: "\">\"" },
+    Terminal { name: "\">=\"" },
+    Terminal { name: "\"<=\"" },
+    Terminal { name: "\"==\"" },
+    Terminal { name: "\"!=\"" },
+    Terminal { name: "\"and\"" },
+    Terminal { name: "\"or\"" },
+    Terminal {
+        name: "[0-9 A-Z _ a-z]",
+    },
+    Terminal { name: "Epsilon" },
+    Terminal { name: "EOF" },
+];
+static SLOTS: [Slot; 385] = [
+    Slot {
+        display_name: "Program : . Declaration*",
+        position: 0,
+    },
+    Slot {
+        display_name: "Program : Declaration*.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration : . [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] . Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout . Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id . Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
+        position: 3,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout . (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
+        position: 4,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? . Layout \"{\" Layout Function* Layout \"}\"",
+        position: 5,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout . \"{\" Layout Function* Layout \"}\"",
+        position: 6,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" . Layout Function* Layout \"}\"",
+        position: 7,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout . Function* Layout \"}\"",
+        position: 8,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* . Layout \"}\"",
+        position: 9,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout . \"}\"",
+        position: 10,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\".",
+        position: 11,
+    },
+    Slot {
+        display_name: "Declaration : . [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] Layout Function",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] . Layout Function",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] Layout . Function",
+        position: 2,
+    },
+    Slot {
+        display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] Layout Function.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Declaration : . VarDecl",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration : VarDecl.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration : . Statement",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration : Statement.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Function : . Id Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout Block",
+        position: 0,
+    },
+    Slot {
+        display_name: "Function : Id . Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout Block",
+        position: 1,
+    },
+    Slot {
+        display_name: "Function : Id Layout . \"(\" Layout {Id \",\"}* Layout \")\" Layout Block",
+        position: 2,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" . Layout {Id \",\"}* Layout \")\" Layout Block",
+        position: 3,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" Layout . {Id \",\"}* Layout \")\" Layout Block",
+        position: 4,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* . Layout \")\" Layout Block",
+        position: 5,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout . \")\" Layout Block",
+        position: 6,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout \")\" . Layout Block",
+        position: 7,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout . Block",
+        position: 8,
+    },
+    Slot {
+        display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout Block.",
+        position: 9,
+    },
+    Slot {
+        display_name: "VarDecl : . [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? Layout \";\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] . Layout Id Layout (\"=\" Expr)? Layout \";\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout . Id Layout (\"=\" Expr)? Layout \";\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id . Layout (\"=\" Expr)? Layout \";\"",
+        position: 3,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout . (\"=\" Expr)? Layout \";\"",
+        position: 4,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? . Layout \";\"",
+        position: 5,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? Layout . \";\"",
+        position: 6,
+    },
+    Slot {
+        display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? Layout \";\".",
+        position: 7,
+    },
+    Slot {
+        display_name: "Statement : . Expr(0) Layout \";\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : Expr(0) . Layout \";\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : Expr(0) Layout . \";\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : Expr(0) Layout \";\".",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 4,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") . Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 5,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout . Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 6,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? . Layout \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 7,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout . \";\" Layout Expr? Layout \")\" Layout Statement",
+        position: 8,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" . Layout Expr? Layout \")\" Layout Statement",
+        position: 9,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout . Expr? Layout \")\" Layout Statement",
+        position: 10,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? . Layout \")\" Layout Statement",
+        position: 11,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout . \")\" Layout Statement",
+        position: 12,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" . Layout Statement",
+        position: 13,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout . Statement",
+        position: 14,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement.",
+        position: 15,
+    },
+    Slot {
+        display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . Expr(0) Layout \")\" Layout Statement !>>> Else",
+        position: 4,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) . Layout \")\" Layout Statement !>>> Else",
+        position: 5,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout . \")\" Layout Statement !>>> Else",
+        position: 6,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" . Layout Statement !>>> Else",
+        position: 7,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout . Statement !>>> Else",
+        position: 8,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else.",
+        position: 9,
+    },
+    Slot {
+        display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 4,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) . Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 5,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout . \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 6,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" . Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 7,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout . Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 8,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement . Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 9,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout . [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
+        position: 10,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] . Layout Statement",
+        position: 11,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout . Statement",
+        position: 12,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement.",
+        position: 13,
+    },
+    Slot {
+        display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout \";\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] . Layout Expr(0) Layout \";\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout . Expr(0) Layout \";\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) . Layout \";\"",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout . \";\"",
+        position: 4,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout \";\".",
+        position: 5,
+    },
+    Slot {
+        display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? Layout \";\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] . Layout Expr? Layout \";\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout . Expr? Layout \";\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? . Layout \";\"",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? Layout . \";\"",
+        position: 4,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? Layout \";\".",
+        position: 5,
+    },
+    Slot {
+        display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout Expr(0) Layout \")\" Layout Statement",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout Expr(0) Layout \")\" Layout Statement",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . Expr(0) Layout \")\" Layout Statement",
+        position: 4,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) . Layout \")\" Layout Statement",
+        position: 5,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout . \")\" Layout Statement",
+        position: 6,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" . Layout Statement",
+        position: 7,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout . Statement",
+        position: 8,
+    },
+    Slot {
+        display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement.",
+        position: 9,
+    },
+    Slot {
+        display_name: "Statement : . Block",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : Block.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Block : . \"{\" Layout Declaration* Layout \"}\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "Block : \"{\" . Layout Declaration* Layout \"}\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "Block : \"{\" Layout . Declaration* Layout \"}\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "Block : \"{\" Layout Declaration* . Layout \"}\"",
+        position: 3,
+    },
+    Slot {
+        display_name: "Block : \"{\" Layout Declaration* Layout . \"}\"",
+        position: 4,
+    },
+    Slot {
+        display_name: "Block : \"{\" Layout Declaration* Layout \"}\".",
+        position: 5,
+    },
+    Slot {
+        display_name: "Declaration+ : . Declaration+ Layout Declaration",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration+ : Declaration+ . Layout Declaration",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration+ : Declaration+ Layout . Declaration",
+        position: 2,
+    },
+    Slot {
+        display_name: "Declaration+ : Declaration+ Layout Declaration.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Declaration+ : . Declaration",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration+ : Declaration.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration* : . Declaration+",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration* : Declaration+.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration* : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "(\"<\" Id)? : . \"<\" Layout Id",
+        position: 0,
+    },
+    Slot {
+        display_name: "(\"<\" Id)? : \"<\" . Layout Id",
+        position: 1,
+    },
+    Slot {
+        display_name: "(\"<\" Id)? : \"<\" Layout . Id",
+        position: 2,
+    },
+    Slot {
+        display_name: "(\"<\" Id)? : \"<\" Layout Id.",
+        position: 3,
+    },
+    Slot {
+        display_name: "(\"<\" Id)? : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "Function+ : . Function+ Layout Function",
+        position: 0,
+    },
+    Slot {
+        display_name: "Function+ : Function+ . Layout Function",
+        position: 1,
+    },
+    Slot {
+        display_name: "Function+ : Function+ Layout . Function",
+        position: 2,
+    },
+    Slot {
+        display_name: "Function+ : Function+ Layout Function.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Function+ : . Function",
+        position: 0,
+    },
+    Slot {
+        display_name: "Function+ : Function.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Function* : . Function+",
+        position: 0,
+    },
+    Slot {
+        display_name: "Function* : Function+.",
+        position: 1,
+    },
+    Slot {
+        display_name: "Function* : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : . {Id \",\"}+ Layout \",\" Layout Id",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : {Id \",\"}+ . Layout \",\" Layout Id",
+        position: 1,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : {Id \",\"}+ Layout . \",\" Layout Id",
+        position: 2,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : {Id \",\"}+ Layout \",\" . Layout Id",
+        position: 3,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : {Id \",\"}+ Layout \",\" Layout . Id",
+        position: 4,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : {Id \",\"}+ Layout \",\" Layout Id.",
+        position: 5,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : . Id",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Id \",\"}+ : Id.",
+        position: 1,
+    },
+    Slot {
+        display_name: "{Id \",\"}* : . {Id \",\"}+",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Id \",\"}* : {Id \",\"}+.",
+        position: 1,
+    },
+    Slot {
+        display_name: "{Id \",\"}* : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "(\"=\" Expr)? : . \"=\" Layout Expr(0)",
+        position: 0,
+    },
+    Slot {
+        display_name: "(\"=\" Expr)? : \"=\" . Layout Expr(0)",
+        position: 1,
+    },
+    Slot {
+        display_name: "(\"=\" Expr)? : \"=\" Layout . Expr(0)",
+        position: 2,
+    },
+    Slot {
+        display_name: "(\"=\" Expr)? : \"=\" Layout Expr(0).",
+        position: 3,
+    },
+    Slot {
+        display_name: "(\"=\" Expr)? : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : . VarDecl",
+        position: 0,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : VarDecl.",
+        position: 1,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : . Expr(0) Layout \";\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : Expr(0) . Layout \";\"",
+        position: 1,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : Expr(0) Layout . \";\"",
+        position: 2,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : Expr(0) Layout \";\".",
+        position: 3,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : . \";\"",
+        position: 0,
+    },
+    Slot {
+        display_name: "(VarDecl | Expr \";\" | \";\") : \";\".",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr? : . Expr(0)",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr? : Expr(0).",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr? : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : . {Expr \",\"}+ Layout \",\" Layout Expr(0)",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : {Expr \",\"}+ . Layout \",\" Layout Expr(0)",
+        position: 1,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout . \",\" Layout Expr(0)",
+        position: 2,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout \",\" . Layout Expr(0)",
+        position: 3,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout \",\" Layout . Expr(0)",
+        position: 4,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout \",\" Layout Expr(0).",
+        position: 5,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : . Expr(0)",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Expr \",\"}+ : Expr(0).",
+        position: 1,
+    },
+    Slot {
+        display_name: "{Expr \",\"}* : . {Expr \",\"}+",
+        position: 0,
+    },
+    Slot {
+        display_name: "{Expr \",\"}* : {Expr \",\"}+.",
+        position: 1,
+    },
+    Slot {
+        display_name: "{Expr \",\"}* : .",
+        position: 0,
+    },
+    Slot {
+        display_name: "Program : . Layout start:Program Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "Program : Layout . start:Program Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "Program : Layout start:Program . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "Program : Layout start:Program Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Declaration : . Layout start:Declaration Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "Declaration : Layout . start:Declaration Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "Declaration : Layout start:Declaration . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "Declaration : Layout start:Declaration Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Function : . Layout start:Function Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "Function : Layout . start:Function Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "Function : Layout start:Function . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "Function : Layout start:Function Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "VarDecl : . Layout start:VarDecl Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "VarDecl : Layout . start:VarDecl Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "VarDecl : Layout start:VarDecl . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "VarDecl : Layout start:VarDecl Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Statement : . Layout start:Statement Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "Statement : Layout . start:Statement Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "Statement : Layout start:Statement . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "Statement : Layout start:Statement Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Block : . Layout start:Block Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "Block : Layout . start:Block Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "Block : Layout start:Block . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "Block : Layout start:Block Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr(0) : . Layout start:Expr(0) Layout",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr(0) : Layout . start:Expr(0) Layout",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr(0) : Layout start:Expr(0) . Layout",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr(0) : Layout start:Expr(0) Layout.",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] . Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" . Layout {Expr \",\"}* Layout \")\" return 0",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout . {Expr \",\"}* Layout \")\" return 0",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* . Layout \")\" return 0",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout . \")\" return 0",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" . return 0",
+        position: 9,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0.",
+        position: 10,
+    },
+    Slot {
+        display_name: "Expr : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] . Layout \".\" Layout Id return 0",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . \".\" Layout Id return 0",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" . Layout Id return 0",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout . Id return 0",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id . return 0",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"true\" !>> [0-9 A-Z _ a-z] return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"true\" !>> [0-9 A-Z _ a-z] . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"true\" !>> [0-9 A-Z _ a-z] return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"false\" !>> [0-9 A-Z _ a-z] return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"false\" !>> [0-9 A-Z _ a-z] . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"false\" !>> [0-9 A-Z _ a-z] return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"nil\" !>> [0-9 A-Z _ a-z] return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"nil\" !>> [0-9 A-Z _ a-z] . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"nil\" !>> [0-9 A-Z _ a-z] return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"this\" !>> [0-9 A-Z _ a-z] return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"this\" !>> [0-9 A-Z _ a-z] . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"this\" !>> [0-9 A-Z _ a-z] return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . Number return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : Number . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : Number return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . String return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : String . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : String return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . Id return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : Id . return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : Id return 0.",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : . \"(\" Layout Expr(0) Layout \")\" return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : \"(\" . Layout Expr(0) Layout \")\" return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : \"(\" Layout . Expr(0) Layout \")\" return 0",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : \"(\" Layout Expr(0) . Layout \")\" return 0",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : \"(\" Layout Expr(0) Layout . \")\" return 0",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : \"(\" Layout Expr(0) Layout \")\" . return 0",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : \"(\" Layout Expr(0) Layout \")\" return 0.",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout Id return 0",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] . Layout \".\" Layout Id return 0",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout . \".\" Layout Id return 0",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" . Layout Id return 0",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout . Id return 0",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout Id . return 0",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout Id return 0.",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : . \"!\" Layout Expr(8) return 8",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : \"!\" . Layout Expr(8) return 8",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : \"!\" Layout . Expr(8) return 8",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : \"!\" Layout Expr(8) . return 8",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : \"!\" Layout Expr(8) return 8.",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : . \"-\" Layout Expr(8) return 8",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : \"-\" . Layout Expr(8) return 8",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : \"-\" Layout . Expr(8) return 8",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : \"-\" Layout Expr(8) . return 8",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : \"-\" Layout Expr(8) return 8.",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] . Layout \"*\" Layout Expr(8) return 7",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . \"*\" Layout Expr(8) return 7",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" . Layout Expr(8) return 7",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout . Expr(8) return 7",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) . return 7",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] . Layout \"/\" Layout Expr(8) return 7",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . \"/\" Layout Expr(8) return 7",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" . Layout Expr(8) return 7",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout . Expr(8) return 7",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) . return 7",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] . Layout \"+\" Layout Expr(7) return 6",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . \"+\" Layout Expr(7) return 6",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" . Layout Expr(7) return 6",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout . Expr(7) return 6",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) . return 6",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] . Layout \"-\" Layout Expr(7) return 6",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . \"-\" Layout Expr(7) return 6",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" . Layout Expr(7) return 6",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout . Expr(7) return 6",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) . return 6",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \">\" Layout Expr(6) return 5",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \">\" Layout Expr(6) return 5",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" . Layout Expr(6) return 5",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout . Expr(6) return 5",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) . return 5",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \">=\" Layout Expr(6) return 5",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \">=\" Layout Expr(6) return 5",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" . Layout Expr(6) return 5",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout . Expr(6) return 5",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) . return 5",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \"<\" Layout Expr(6) return 5",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \"<\" Layout Expr(6) return 5",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" . Layout Expr(6) return 5",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout . Expr(6) return 5",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) . return 5",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \"<=\" Layout Expr(6) return 5",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \"<=\" Layout Expr(6) return 5",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" . Layout Expr(6) return 5",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout . Expr(6) return 5",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) . return 5",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] . Layout \"==\" Layout Expr(5) return 4",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . \"==\" Layout Expr(5) return 4",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" . Layout Expr(5) return 4",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout . Expr(5) return 4",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) . return 4",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] . Layout \"!=\" Layout Expr(5) return 4",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . \"!=\" Layout Expr(5) return 4",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" . Layout Expr(5) return 4",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout . Expr(5) return 4",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) . return 4",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] . Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout . [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] . Layout Expr(4) return 3",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout . Expr(4) return 3",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) . return 3",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] . Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] . Layout Expr(3) return 2",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout . Expr(3) return 2",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) . return 2",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2.",
+        position: 8,
+    },
+    Slot {
+        display_name: "Expr : . [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1",
+        position: 0,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1",
+        position: 1,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1",
+        position: 2,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] . Layout \"=\" Layout Expr(1) return 1",
+        position: 3,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . \"=\" Layout Expr(1) return 1",
+        position: 4,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" . Layout Expr(1) return 1",
+        position: 5,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout . Expr(1) return 1",
+        position: 6,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) . return 1",
+        position: 7,
+    },
+    Slot {
+        display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1.",
+        position: 8,
+    },
+];
+static FIRST_SLOTS: [&[SlotId]; 26] = [
+    &[SlotId(0)],
+    &[SlotId(2), SlotId(14), SlotId(18), SlotId(20)],
+    &[SlotId(22)],
+    &[SlotId(32)],
+    &[
+        SlotId(40),
+        SlotId(44),
+        SlotId(60),
+        SlotId(70),
+        SlotId(84),
+        SlotId(90),
+        SlotId(96),
+        SlotId(106),
+    ],
+    &[SlotId(108)],
+    &[SlotId(114), SlotId(118)],
+    &[SlotId(120), SlotId(122)],
+    &[SlotId(123), SlotId(127)],
+    &[SlotId(128), SlotId(132)],
+    &[SlotId(134), SlotId(136)],
+    &[SlotId(137), SlotId(143)],
+    &[SlotId(145), SlotId(147)],
+    &[SlotId(148), SlotId(152)],
+    &[SlotId(153), SlotId(155), SlotId(159)],
+    &[SlotId(161), SlotId(163)],
+    &[SlotId(164), SlotId(170)],
+    &[SlotId(172), SlotId(174)],
+    &[SlotId(175)],
+    &[SlotId(179)],
+    &[SlotId(183)],
+    &[SlotId(187)],
+    &[SlotId(191)],
+    &[SlotId(195)],
+    &[SlotId(199)],
+    &[
+        SlotId(203),
+        SlotId(214),
+        SlotId(223),
+        SlotId(226),
+        SlotId(229),
+        SlotId(232),
+        SlotId(235),
+        SlotId(238),
+        SlotId(241),
+        SlotId(244),
+        SlotId(251),
+        SlotId(258),
+        SlotId(263),
+        SlotId(268),
+        SlotId(277),
+        SlotId(286),
+        SlotId(295),
+        SlotId(304),
+        SlotId(313),
+        SlotId(322),
+        SlotId(331),
+        SlotId(340),
+        SlotId(349),
+        SlotId(358),
+        SlotId(367),
+        SlotId(376),
+    ],
+];
+// A failed terminal match refers to a static terminal set like every other failure, so the
+// error reporting path needs to reach a terminal set from a terminal id. This table, indexed
+// by terminal id, serves only that.
+static SINGLE_TERMINAL_SETS: [TerminalSet; 44] = [
+    TerminalSet {
+        id: 40,
+        terminals: &[TerminalId(0)],
+    },
+    TerminalSet {
+        id: 41,
+        terminals: &[TerminalId(1)],
+    },
+    TerminalSet {
+        id: 42,
+        terminals: &[TerminalId(2)],
+    },
+    TerminalSet {
+        id: 43,
+        terminals: &[TerminalId(3)],
+    },
+    TerminalSet {
+        id: 44,
+        terminals: &[TerminalId(4)],
+    },
+    TerminalSet {
+        id: 45,
+        terminals: &[TerminalId(5)],
+    },
+    TerminalSet {
+        id: 46,
+        terminals: &[TerminalId(6)],
+    },
+    TerminalSet {
+        id: 47,
+        terminals: &[TerminalId(7)],
+    },
+    TerminalSet {
+        id: 48,
+        terminals: &[TerminalId(8)],
+    },
+    TerminalSet {
+        id: 49,
+        terminals: &[TerminalId(9)],
+    },
+    TerminalSet {
+        id: 50,
+        terminals: &[TerminalId(10)],
+    },
+    TerminalSet {
+        id: 51,
+        terminals: &[TerminalId(11)],
+    },
+    TerminalSet {
+        id: 52,
+        terminals: &[TerminalId(12)],
+    },
+    TerminalSet {
+        id: 53,
+        terminals: &[TerminalId(13)],
+    },
+    TerminalSet {
+        id: 54,
+        terminals: &[TerminalId(14)],
+    },
+    TerminalSet {
+        id: 55,
+        terminals: &[TerminalId(15)],
+    },
+    TerminalSet {
+        id: 56,
+        terminals: &[TerminalId(16)],
+    },
+    TerminalSet {
+        id: 57,
+        terminals: &[TerminalId(17)],
+    },
+    TerminalSet {
+        id: 58,
+        terminals: &[TerminalId(18)],
+    },
+    TerminalSet {
+        id: 59,
+        terminals: &[TerminalId(19)],
+    },
+    TerminalSet {
+        id: 60,
+        terminals: &[TerminalId(20)],
+    },
+    TerminalSet {
+        id: 61,
+        terminals: &[TerminalId(21)],
+    },
+    TerminalSet {
+        id: 62,
+        terminals: &[TerminalId(22)],
+    },
+    TerminalSet {
+        id: 63,
+        terminals: &[TerminalId(23)],
+    },
+    TerminalSet {
+        id: 64,
+        terminals: &[TerminalId(24)],
+    },
+    TerminalSet {
+        id: 65,
+        terminals: &[TerminalId(25)],
+    },
+    TerminalSet {
+        id: 66,
+        terminals: &[TerminalId(26)],
+    },
+    TerminalSet {
+        id: 67,
+        terminals: &[TerminalId(27)],
+    },
+    TerminalSet {
+        id: 68,
+        terminals: &[TerminalId(28)],
+    },
+    TerminalSet {
+        id: 69,
+        terminals: &[TerminalId(29)],
+    },
+    TerminalSet {
+        id: 70,
+        terminals: &[TerminalId(30)],
+    },
+    TerminalSet {
+        id: 71,
+        terminals: &[TerminalId(31)],
+    },
+    TerminalSet {
+        id: 72,
+        terminals: &[TerminalId(32)],
+    },
+    TerminalSet {
+        id: 73,
+        terminals: &[TerminalId(33)],
+    },
+    TerminalSet {
+        id: 74,
+        terminals: &[TerminalId(34)],
+    },
+    TerminalSet {
+        id: 75,
+        terminals: &[TerminalId(35)],
+    },
+    TerminalSet {
+        id: 76,
+        terminals: &[TerminalId(36)],
+    },
+    TerminalSet {
+        id: 77,
+        terminals: &[TerminalId(37)],
+    },
+    TerminalSet {
+        id: 78,
+        terminals: &[TerminalId(38)],
+    },
+    TerminalSet {
+        id: 79,
+        terminals: &[TerminalId(39)],
+    },
+    TerminalSet {
+        id: 80,
+        terminals: &[TerminalId(40)],
+    },
+    TerminalSet {
+        id: 81,
+        terminals: &[TerminalId(41)],
+    },
+    TerminalSet {
+        id: 82,
+        terminals: &[TerminalId(42)],
+    },
+    TerminalSet {
+        id: 83,
+        terminals: &[TerminalId(43)],
+    },
+];
 impl Grammar for LoxGrammar {
     type Alternatives = BitSet<1>;
     const NAME: &'static str = "Lox";
-    const NONTERMINALS: &'static [Nonterminal] = &[
-        Nonterminal {
-            name: "Program",
-            display_name: "Program",
-        },
-        Nonterminal {
-            name: "Declaration",
-            display_name: "Declaration",
-        },
-        Nonterminal {
-            name: "Function",
-            display_name: "Function",
-        },
-        Nonterminal {
-            name: "VarDecl",
-            display_name: "VarDecl",
-        },
-        Nonterminal {
-            name: "Statement",
-            display_name: "Statement",
-        },
-        Nonterminal {
-            name: "Block",
-            display_name: "Block",
-        },
-        Nonterminal {
-            name: "Plus_0",
-            display_name: "Declaration+",
-        },
-        Nonterminal {
-            name: "Star_0",
-            display_name: "Declaration*",
-        },
-        Nonterminal {
-            name: "Group_0",
-            display_name: "(\"<\" Id)",
-        },
-        Nonterminal {
-            name: "Opt_0",
-            display_name: "(\"<\" Id)?",
-        },
-        Nonterminal {
-            name: "Plus_1",
-            display_name: "Function+",
-        },
-        Nonterminal {
-            name: "Star_1",
-            display_name: "Function*",
-        },
-        Nonterminal {
-            name: "Plus_2",
-            display_name: "{Id \",\"}+",
-        },
-        Nonterminal {
-            name: "Star_2",
-            display_name: "{Id \",\"}*",
-        },
-        Nonterminal {
-            name: "Group_1",
-            display_name: "(\"=\" Expr)",
-        },
-        Nonterminal {
-            name: "Opt_1",
-            display_name: "(\"=\" Expr)?",
-        },
-        Nonterminal {
-            name: "Alt_0",
-            display_name: "(VarDecl | Expr \";\" | \";\")",
-        },
-        Nonterminal {
-            name: "Opt_2",
-            display_name: "Expr?",
-        },
-        Nonterminal {
-            name: "Plus_3",
-            display_name: "{Expr \",\"}+",
-        },
-        Nonterminal {
-            name: "Star_3",
-            display_name: "{Expr \",\"}*",
-        },
-        Nonterminal {
-            name: "StartProgram",
-            display_name: "Program",
-        },
-        Nonterminal {
-            name: "StartDeclaration",
-            display_name: "Declaration",
-        },
-        Nonterminal {
-            name: "StartFunction",
-            display_name: "Function",
-        },
-        Nonterminal {
-            name: "StartVarDecl",
-            display_name: "VarDecl",
-        },
-        Nonterminal {
-            name: "StartStatement",
-            display_name: "Statement",
-        },
-        Nonterminal {
-            name: "StartBlock",
-            display_name: "Block",
-        },
-        Nonterminal {
-            name: "StartExpr",
-            display_name: "Expr(0)",
-        },
-        Nonterminal {
-            name: "Expr",
-            display_name: "Expr",
-        },
-    ];
-    const DISPLAY_ORDER: &'static [&'static str] = &[
-        "Program",
-        "Declaration",
-        "Function",
-        "VarDecl",
-        "Statement",
-        "Block",
-        "Expr",
-    ];
-    const TERMINALS: &'static [Terminal] = &[
-        Terminal { name: "Id" },
-        Terminal { name: "Keyword" },
-        Terminal { name: "Else" },
-        Terminal { name: "Number" },
-        Terminal { name: "String" },
-        Terminal { name: "Layout" },
-        Terminal { name: "\"class\"" },
-        Terminal { name: "\"<\"" },
-        Terminal { name: "\"{\"" },
-        Terminal { name: "\"}\"" },
-        Terminal { name: "\"fun\"" },
-        Terminal { name: "\"(\"" },
-        Terminal { name: "\",\"" },
-        Terminal { name: "\")\"" },
-        Terminal { name: "\"var\"" },
-        Terminal { name: "\"=\"" },
-        Terminal { name: "\";\"" },
-        Terminal { name: "\"for\"" },
-        Terminal { name: "\"if\"" },
-        Terminal { name: "\"else\"" },
-        Terminal { name: "\"print\"" },
-        Terminal { name: "\"return\"" },
-        Terminal { name: "\"while\"" },
-        Terminal { name: "\".\"" },
-        Terminal { name: "\"true\"" },
-        Terminal { name: "\"false\"" },
-        Terminal { name: "\"nil\"" },
-        Terminal { name: "\"this\"" },
-        Terminal { name: "\"super\"" },
-        Terminal { name: "\"!\"" },
-        Terminal { name: "\"-\"" },
-        Terminal { name: "\"*\"" },
-        Terminal { name: "\"/\"" },
-        Terminal { name: "\"+\"" },
-        Terminal { name: "\">\"" },
-        Terminal { name: "\">=\"" },
-        Terminal { name: "\"<=\"" },
-        Terminal { name: "\"==\"" },
-        Terminal { name: "\"!=\"" },
-        Terminal { name: "\"and\"" },
-        Terminal { name: "\"or\"" },
-        Terminal {
-            name: "[0-9 A-Z _ a-z]",
-        },
-        Terminal { name: "Epsilon" },
-        Terminal { name: "EOF" },
-    ];
-    const SLOTS: &'static [Slot] = &[
-        Slot {
-            display_name: "Program : . Declaration*",
-            position: 0,
-        },
-        Slot {
-            display_name: "Program : Declaration*.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration : . [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] . Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout . Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id . Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
-            position: 3,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout . (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\"",
-            position: 4,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? . Layout \"{\" Layout Function* Layout \"}\"",
-            position: 5,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout . \"{\" Layout Function* Layout \"}\"",
-            position: 6,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" . Layout Function* Layout \"}\"",
-            position: 7,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout . Function* Layout \"}\"",
-            position: 8,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* . Layout \"}\"",
-            position: 9,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout . \"}\"",
-            position: 10,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"class\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"<\" Id)? Layout \"{\" Layout Function* Layout \"}\".",
-            position: 11,
-        },
-        Slot {
-            display_name: "Declaration : . [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] Layout Function",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] . Layout Function",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] Layout . Function",
-            position: 2,
-        },
-        Slot {
-            display_name: "Declaration : [0-9 A-Z _ a-z] !<< \"fun\" !>> [0-9 A-Z _ a-z] Layout Function.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Declaration : . VarDecl",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration : VarDecl.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration : . Statement",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration : Statement.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Function : . Id Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout Block",
-            position: 0,
-        },
-        Slot {
-            display_name: "Function : Id . Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout Block",
-            position: 1,
-        },
-        Slot {
-            display_name: "Function : Id Layout . \"(\" Layout {Id \",\"}* Layout \")\" Layout Block",
-            position: 2,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" . Layout {Id \",\"}* Layout \")\" Layout Block",
-            position: 3,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" Layout . {Id \",\"}* Layout \")\" Layout Block",
-            position: 4,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* . Layout \")\" Layout Block",
-            position: 5,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout . \")\" Layout Block",
-            position: 6,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout \")\" . Layout Block",
-            position: 7,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout . Block",
-            position: 8,
-        },
-        Slot {
-            display_name: "Function : Id Layout \"(\" Layout {Id \",\"}* Layout \")\" Layout Block.",
-            position: 9,
-        },
-        Slot {
-            display_name: "VarDecl : . [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? Layout \";\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] . Layout Id Layout (\"=\" Expr)? Layout \";\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout . Id Layout (\"=\" Expr)? Layout \";\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id . Layout (\"=\" Expr)? Layout \";\"",
-            position: 3,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout . (\"=\" Expr)? Layout \";\"",
-            position: 4,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? . Layout \";\"",
-            position: 5,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? Layout . \";\"",
-            position: 6,
-        },
-        Slot {
-            display_name: "VarDecl : [0-9 A-Z _ a-z] !<< \"var\" !>> [0-9 A-Z _ a-z] Layout Id Layout (\"=\" Expr)? Layout \";\".",
-            position: 7,
-        },
-        Slot {
-            display_name: "Statement : . Expr(0) Layout \";\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : Expr(0) . Layout \";\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : Expr(0) Layout . \";\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : Expr(0) Layout \";\".",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 4,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") . Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 5,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout . Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 6,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? . Layout \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 7,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout . \";\" Layout Expr? Layout \")\" Layout Statement",
-            position: 8,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" . Layout Expr? Layout \")\" Layout Statement",
-            position: 9,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout . Expr? Layout \")\" Layout Statement",
-            position: 10,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? . Layout \")\" Layout Statement",
-            position: 11,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout . \")\" Layout Statement",
-            position: 12,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" . Layout Statement",
-            position: 13,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout . Statement",
-            position: 14,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"for\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout (VarDecl | Expr \";\" | \";\") Layout Expr? Layout \";\" Layout Expr? Layout \")\" Layout Statement.",
-            position: 15,
-        },
-        Slot {
-            display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout Expr(0) Layout \")\" Layout Statement !>>> Else",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . Expr(0) Layout \")\" Layout Statement !>>> Else",
-            position: 4,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) . Layout \")\" Layout Statement !>>> Else",
-            position: 5,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout . \")\" Layout Statement !>>> Else",
-            position: 6,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" . Layout Statement !>>> Else",
-            position: 7,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout . Statement !>>> Else",
-            position: 8,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement !>>> Else.",
-            position: 9,
-        },
-        Slot {
-            display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 4,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) . Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 5,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout . \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 6,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" . Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 7,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout . Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 8,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement . Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 9,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout . [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement",
-            position: 10,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] . Layout Statement",
-            position: 11,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout . Statement",
-            position: 12,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"if\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement Layout [0-9 A-Z _ a-z] !<< \"else\" !>> [0-9 A-Z _ a-z] Layout Statement.",
-            position: 13,
-        },
-        Slot {
-            display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout \";\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] . Layout Expr(0) Layout \";\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout . Expr(0) Layout \";\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) . Layout \";\"",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout . \";\"",
-            position: 4,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"print\" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout \";\".",
-            position: 5,
-        },
-        Slot {
-            display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? Layout \";\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] . Layout Expr? Layout \";\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout . Expr? Layout \";\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? . Layout \";\"",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? Layout . \";\"",
-            position: 4,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"return\" !>> [0-9 A-Z _ a-z] Layout Expr? Layout \";\".",
-            position: 5,
-        },
-        Slot {
-            display_name: "Statement : . [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] . Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout . \"(\" Layout Expr(0) Layout \")\" Layout Statement",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" . Layout Expr(0) Layout \")\" Layout Statement",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout . Expr(0) Layout \")\" Layout Statement",
-            position: 4,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) . Layout \")\" Layout Statement",
-            position: 5,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout . \")\" Layout Statement",
-            position: 6,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" . Layout Statement",
-            position: 7,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout . Statement",
-            position: 8,
-        },
-        Slot {
-            display_name: "Statement : [0-9 A-Z _ a-z] !<< \"while\" !>> [0-9 A-Z _ a-z] Layout \"(\" Layout Expr(0) Layout \")\" Layout Statement.",
-            position: 9,
-        },
-        Slot {
-            display_name: "Statement : . Block",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : Block.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Block : . \"{\" Layout Declaration* Layout \"}\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "Block : \"{\" . Layout Declaration* Layout \"}\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "Block : \"{\" Layout . Declaration* Layout \"}\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "Block : \"{\" Layout Declaration* . Layout \"}\"",
-            position: 3,
-        },
-        Slot {
-            display_name: "Block : \"{\" Layout Declaration* Layout . \"}\"",
-            position: 4,
-        },
-        Slot {
-            display_name: "Block : \"{\" Layout Declaration* Layout \"}\".",
-            position: 5,
-        },
-        Slot {
-            display_name: "Declaration+ : . Declaration+ Layout Declaration",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration+ : Declaration+ . Layout Declaration",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration+ : Declaration+ Layout . Declaration",
-            position: 2,
-        },
-        Slot {
-            display_name: "Declaration+ : Declaration+ Layout Declaration.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Declaration+ : . Declaration",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration+ : Declaration.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration* : . Declaration+",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration* : Declaration+.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration* : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "(\"<\" Id) : . \"<\" Layout Id",
-            position: 0,
-        },
-        Slot {
-            display_name: "(\"<\" Id) : \"<\" . Layout Id",
-            position: 1,
-        },
-        Slot {
-            display_name: "(\"<\" Id) : \"<\" Layout . Id",
-            position: 2,
-        },
-        Slot {
-            display_name: "(\"<\" Id) : \"<\" Layout Id.",
-            position: 3,
-        },
-        Slot {
-            display_name: "(\"<\" Id)? : . (\"<\" Id)",
-            position: 0,
-        },
-        Slot {
-            display_name: "(\"<\" Id)? : (\"<\" Id).",
-            position: 1,
-        },
-        Slot {
-            display_name: "(\"<\" Id)? : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "Function+ : . Function+ Layout Function",
-            position: 0,
-        },
-        Slot {
-            display_name: "Function+ : Function+ . Layout Function",
-            position: 1,
-        },
-        Slot {
-            display_name: "Function+ : Function+ Layout . Function",
-            position: 2,
-        },
-        Slot {
-            display_name: "Function+ : Function+ Layout Function.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Function+ : . Function",
-            position: 0,
-        },
-        Slot {
-            display_name: "Function+ : Function.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Function* : . Function+",
-            position: 0,
-        },
-        Slot {
-            display_name: "Function* : Function+.",
-            position: 1,
-        },
-        Slot {
-            display_name: "Function* : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : . {Id \",\"}+ Layout \",\" Layout Id",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : {Id \",\"}+ . Layout \",\" Layout Id",
-            position: 1,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : {Id \",\"}+ Layout . \",\" Layout Id",
-            position: 2,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : {Id \",\"}+ Layout \",\" . Layout Id",
-            position: 3,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : {Id \",\"}+ Layout \",\" Layout . Id",
-            position: 4,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : {Id \",\"}+ Layout \",\" Layout Id.",
-            position: 5,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : . Id",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Id \",\"}+ : Id.",
-            position: 1,
-        },
-        Slot {
-            display_name: "{Id \",\"}* : . {Id \",\"}+",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Id \",\"}* : {Id \",\"}+.",
-            position: 1,
-        },
-        Slot {
-            display_name: "{Id \",\"}* : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "(\"=\" Expr) : . \"=\" Layout Expr(0)",
-            position: 0,
-        },
-        Slot {
-            display_name: "(\"=\" Expr) : \"=\" . Layout Expr(0)",
-            position: 1,
-        },
-        Slot {
-            display_name: "(\"=\" Expr) : \"=\" Layout . Expr(0)",
-            position: 2,
-        },
-        Slot {
-            display_name: "(\"=\" Expr) : \"=\" Layout Expr(0).",
-            position: 3,
-        },
-        Slot {
-            display_name: "(\"=\" Expr)? : . (\"=\" Expr)",
-            position: 0,
-        },
-        Slot {
-            display_name: "(\"=\" Expr)? : (\"=\" Expr).",
-            position: 1,
-        },
-        Slot {
-            display_name: "(\"=\" Expr)? : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : . VarDecl",
-            position: 0,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : VarDecl.",
-            position: 1,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : . Expr(0) Layout \";\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : Expr(0) . Layout \";\"",
-            position: 1,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : Expr(0) Layout . \";\"",
-            position: 2,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : Expr(0) Layout \";\".",
-            position: 3,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : . \";\"",
-            position: 0,
-        },
-        Slot {
-            display_name: "(VarDecl | Expr \";\" | \";\") : \";\".",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr? : . Expr(0)",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr? : Expr(0).",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr? : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : . {Expr \",\"}+ Layout \",\" Layout Expr(0)",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : {Expr \",\"}+ . Layout \",\" Layout Expr(0)",
-            position: 1,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout . \",\" Layout Expr(0)",
-            position: 2,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout \",\" . Layout Expr(0)",
-            position: 3,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout \",\" Layout . Expr(0)",
-            position: 4,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : {Expr \",\"}+ Layout \",\" Layout Expr(0).",
-            position: 5,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : . Expr(0)",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Expr \",\"}+ : Expr(0).",
-            position: 1,
-        },
-        Slot {
-            display_name: "{Expr \",\"}* : . {Expr \",\"}+",
-            position: 0,
-        },
-        Slot {
-            display_name: "{Expr \",\"}* : {Expr \",\"}+.",
-            position: 1,
-        },
-        Slot {
-            display_name: "{Expr \",\"}* : .",
-            position: 0,
-        },
-        Slot {
-            display_name: "Program : . Layout start:Program Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "Program : Layout . start:Program Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "Program : Layout start:Program . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "Program : Layout start:Program Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Declaration : . Layout start:Declaration Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "Declaration : Layout . start:Declaration Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "Declaration : Layout start:Declaration . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "Declaration : Layout start:Declaration Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Function : . Layout start:Function Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "Function : Layout . start:Function Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "Function : Layout start:Function . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "Function : Layout start:Function Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "VarDecl : . Layout start:VarDecl Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "VarDecl : Layout . start:VarDecl Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "VarDecl : Layout start:VarDecl . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "VarDecl : Layout start:VarDecl Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Statement : . Layout start:Statement Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "Statement : Layout . start:Statement Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "Statement : Layout start:Statement . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "Statement : Layout start:Statement Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Block : . Layout start:Block Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "Block : Layout . start:Block Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "Block : Layout start:Block . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "Block : Layout start:Block Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr(0) : . Layout start:Expr(0) Layout",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr(0) : Layout . start:Expr(0) Layout",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr(0) : Layout start:Expr(0) . Layout",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr(0) : Layout start:Expr(0) Layout.",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] . Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . \"(\" Layout {Expr \",\"}* Layout \")\" return 0",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" . Layout {Expr \",\"}* Layout \")\" return 0",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout . {Expr \",\"}* Layout \")\" return 0",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* . Layout \")\" return 0",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout . \")\" return 0",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" . return 0",
-            position: 9,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \"(\" Layout {Expr \",\"}* Layout \")\" return 0.",
-            position: 10,
-        },
-        Slot {
-            display_name: "Expr : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] . Layout \".\" Layout Id return 0",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . \".\" Layout Id return 0",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" . Layout Id return 0",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout . Id return 0",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id . return 0",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout \".\" Layout Id return 0.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"true\" !>> [0-9 A-Z _ a-z] return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"true\" !>> [0-9 A-Z _ a-z] . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"true\" !>> [0-9 A-Z _ a-z] return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"false\" !>> [0-9 A-Z _ a-z] return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"false\" !>> [0-9 A-Z _ a-z] . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"false\" !>> [0-9 A-Z _ a-z] return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"nil\" !>> [0-9 A-Z _ a-z] return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"nil\" !>> [0-9 A-Z _ a-z] . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"nil\" !>> [0-9 A-Z _ a-z] return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"this\" !>> [0-9 A-Z _ a-z] return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"this\" !>> [0-9 A-Z _ a-z] . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"this\" !>> [0-9 A-Z _ a-z] return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . Number return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : Number . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : Number return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . String return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : String . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : String return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . Id return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : Id . return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : Id return 0.",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : . \"(\" Layout Expr(0) Layout \")\" return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : \"(\" . Layout Expr(0) Layout \")\" return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : \"(\" Layout . Expr(0) Layout \")\" return 0",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : \"(\" Layout Expr(0) . Layout \")\" return 0",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : \"(\" Layout Expr(0) Layout . \")\" return 0",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : \"(\" Layout Expr(0) Layout \")\" . return 0",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : \"(\" Layout Expr(0) Layout \")\" return 0.",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : . [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout Id return 0",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] . Layout \".\" Layout Id return 0",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout . \".\" Layout Id return 0",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" . Layout Id return 0",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout . Id return 0",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout Id . return 0",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [0-9 A-Z _ a-z] !<< \"super\" !>> [0-9 A-Z _ a-z] Layout \".\" Layout Id return 0.",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : . \"!\" Layout Expr(8) return 8",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : \"!\" . Layout Expr(8) return 8",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : \"!\" Layout . Expr(8) return 8",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : \"!\" Layout Expr(8) . return 8",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : \"!\" Layout Expr(8) return 8.",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : . \"-\" Layout Expr(8) return 8",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : \"-\" . Layout Expr(8) return 8",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : \"-\" Layout . Expr(8) return 8",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : \"-\" Layout Expr(8) . return 8",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : \"-\" Layout Expr(8) return 8.",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] . Layout \"*\" Layout Expr(8) return 7",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . \"*\" Layout Expr(8) return 7",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" . Layout Expr(8) return 7",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout . Expr(8) return 7",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) . return 7",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"*\" Layout Expr(8) return 7.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] . Layout \"/\" Layout Expr(8) return 7",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . \"/\" Layout Expr(8) return 7",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" . Layout Expr(8) return 7",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout . Expr(8) return 7",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) . return 7",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout \"/\" Layout Expr(8) return 7.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] . Layout \"+\" Layout Expr(7) return 6",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . \"+\" Layout Expr(7) return 6",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" . Layout Expr(7) return 6",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout . Expr(7) return 6",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) . return 6",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"+\" Layout Expr(7) return 6.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] . Layout \"-\" Layout Expr(7) return 6",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . \"-\" Layout Expr(7) return 6",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" . Layout Expr(7) return 6",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout . Expr(7) return 6",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) . return 6",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout \"-\" Layout Expr(7) return 6.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \">\" Layout Expr(6) return 5",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \">\" Layout Expr(6) return 5",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" . Layout Expr(6) return 5",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout . Expr(6) return 5",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) . return 5",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">\" Layout Expr(6) return 5.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \">=\" Layout Expr(6) return 5",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \">=\" Layout Expr(6) return 5",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" . Layout Expr(6) return 5",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout . Expr(6) return 5",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) . return 5",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \">=\" Layout Expr(6) return 5.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \"<\" Layout Expr(6) return 5",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \"<\" Layout Expr(6) return 5",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" . Layout Expr(6) return 5",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout . Expr(6) return 5",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) . return 5",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<\" Layout Expr(6) return 5.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout \"<=\" Layout Expr(6) return 5",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . \"<=\" Layout Expr(6) return 5",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" . Layout Expr(6) return 5",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout . Expr(6) return 5",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) . return 5",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout \"<=\" Layout Expr(6) return 5.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] . Layout \"==\" Layout Expr(5) return 4",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . \"==\" Layout Expr(5) return 4",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" . Layout Expr(5) return 4",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout . Expr(5) return 4",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) . return 4",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"==\" Layout Expr(5) return 4.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] . Layout \"!=\" Layout Expr(5) return 4",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . \"!=\" Layout Expr(5) return 4",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" . Layout Expr(5) return 4",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout . Expr(5) return 4",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) . return 4",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout \"!=\" Layout Expr(5) return 4.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] . Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout . [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] . Layout Expr(4) return 3",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout . Expr(4) return 3",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) . return 3",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z] !<< \"and\" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] . Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] . Layout Expr(3) return 2",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout . Expr(3) return 2",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) . return 2",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z] !<< \"or\" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2.",
-            position: 8,
-        },
-        Slot {
-            display_name: "Expr : . [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1",
-            position: 0,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1",
-            position: 1,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1",
-            position: 2,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] . Layout \"=\" Layout Expr(1) return 1",
-            position: 3,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . \"=\" Layout Expr(1) return 1",
-            position: 4,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" . Layout Expr(1) return 1",
-            position: 5,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout . Expr(1) return 1",
-            position: 6,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) . return 1",
-            position: 7,
-        },
-        Slot {
-            display_name: "Expr : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout \"=\" Layout Expr(1) return 1.",
-            position: 8,
-        },
-    ];
-    const FIRST_SLOTS: &'static [&'static [SlotId]] = &[
-        &[SlotId(0)],
-        &[SlotId(2), SlotId(14), SlotId(18), SlotId(20)],
-        &[SlotId(22)],
-        &[SlotId(32)],
-        &[
-            SlotId(40),
-            SlotId(44),
-            SlotId(60),
-            SlotId(70),
-            SlotId(84),
-            SlotId(90),
-            SlotId(96),
-            SlotId(106),
-        ],
-        &[SlotId(108)],
-        &[SlotId(114), SlotId(118)],
-        &[SlotId(120), SlotId(122)],
-        &[SlotId(123)],
-        &[SlotId(127), SlotId(129)],
-        &[SlotId(130), SlotId(134)],
-        &[SlotId(136), SlotId(138)],
-        &[SlotId(139), SlotId(145)],
-        &[SlotId(147), SlotId(149)],
-        &[SlotId(150)],
-        &[SlotId(154), SlotId(156)],
-        &[SlotId(157), SlotId(159), SlotId(163)],
-        &[SlotId(165), SlotId(167)],
-        &[SlotId(168), SlotId(174)],
-        &[SlotId(176), SlotId(178)],
-        &[SlotId(179)],
-        &[SlotId(183)],
-        &[SlotId(187)],
-        &[SlotId(191)],
-        &[SlotId(195)],
-        &[SlotId(199)],
-        &[SlotId(203)],
-        &[
-            SlotId(207),
-            SlotId(218),
-            SlotId(227),
-            SlotId(230),
-            SlotId(233),
-            SlotId(236),
-            SlotId(239),
-            SlotId(242),
-            SlotId(245),
-            SlotId(248),
-            SlotId(255),
-            SlotId(262),
-            SlotId(267),
-            SlotId(272),
-            SlotId(281),
-            SlotId(290),
-            SlotId(299),
-            SlotId(308),
-            SlotId(317),
-            SlotId(326),
-            SlotId(335),
-            SlotId(344),
-            SlotId(353),
-            SlotId(362),
-            SlotId(371),
-            SlotId(380),
-        ],
-    ];
+    const NONTERMINALS: &'static [Nonterminal] = &NONTERMINALS;
+    const DISPLAY_ORDER: &'static [&'static str] = &DISPLAY_ORDER;
+    const TERMINALS: &'static [Terminal] = &TERMINALS;
+    const SLOTS: &'static [Slot] = &SLOTS;
+    const FIRST_SLOTS: &'static [&'static [SlotId]] = &FIRST_SLOTS;
     const LAYOUT_NAME: Option<&'static str> = Some("Layout");
     const LAYOUT_TERMINALS: &'static [TerminalId] = &[TerminalId(5)];
-    // A failed terminal match refers to a static terminal set like every other failure, so the
-    // error reporting path needs to reach a terminal set from a terminal id. This slice, indexed
-    // by terminal id, serves only that.
-    const SINGLE_TERMINAL_SETS: &'static [TerminalSet] = &[
-        TerminalSet {
-            id: 41,
-            terminals: &[TerminalId(0)],
-        },
-        TerminalSet {
-            id: 42,
-            terminals: &[TerminalId(1)],
-        },
-        TerminalSet {
-            id: 43,
-            terminals: &[TerminalId(2)],
-        },
-        TerminalSet {
-            id: 44,
-            terminals: &[TerminalId(3)],
-        },
-        TerminalSet {
-            id: 45,
-            terminals: &[TerminalId(4)],
-        },
-        TerminalSet {
-            id: 46,
-            terminals: &[TerminalId(5)],
-        },
-        TerminalSet {
-            id: 47,
-            terminals: &[TerminalId(6)],
-        },
-        TerminalSet {
-            id: 48,
-            terminals: &[TerminalId(7)],
-        },
-        TerminalSet {
-            id: 49,
-            terminals: &[TerminalId(8)],
-        },
-        TerminalSet {
-            id: 50,
-            terminals: &[TerminalId(9)],
-        },
-        TerminalSet {
-            id: 51,
-            terminals: &[TerminalId(10)],
-        },
-        TerminalSet {
-            id: 52,
-            terminals: &[TerminalId(11)],
-        },
-        TerminalSet {
-            id: 53,
-            terminals: &[TerminalId(12)],
-        },
-        TerminalSet {
-            id: 54,
-            terminals: &[TerminalId(13)],
-        },
-        TerminalSet {
-            id: 55,
-            terminals: &[TerminalId(14)],
-        },
-        TerminalSet {
-            id: 56,
-            terminals: &[TerminalId(15)],
-        },
-        TerminalSet {
-            id: 57,
-            terminals: &[TerminalId(16)],
-        },
-        TerminalSet {
-            id: 58,
-            terminals: &[TerminalId(17)],
-        },
-        TerminalSet {
-            id: 59,
-            terminals: &[TerminalId(18)],
-        },
-        TerminalSet {
-            id: 60,
-            terminals: &[TerminalId(19)],
-        },
-        TerminalSet {
-            id: 61,
-            terminals: &[TerminalId(20)],
-        },
-        TerminalSet {
-            id: 62,
-            terminals: &[TerminalId(21)],
-        },
-        TerminalSet {
-            id: 63,
-            terminals: &[TerminalId(22)],
-        },
-        TerminalSet {
-            id: 64,
-            terminals: &[TerminalId(23)],
-        },
-        TerminalSet {
-            id: 65,
-            terminals: &[TerminalId(24)],
-        },
-        TerminalSet {
-            id: 66,
-            terminals: &[TerminalId(25)],
-        },
-        TerminalSet {
-            id: 67,
-            terminals: &[TerminalId(26)],
-        },
-        TerminalSet {
-            id: 68,
-            terminals: &[TerminalId(27)],
-        },
-        TerminalSet {
-            id: 69,
-            terminals: &[TerminalId(28)],
-        },
-        TerminalSet {
-            id: 70,
-            terminals: &[TerminalId(29)],
-        },
-        TerminalSet {
-            id: 71,
-            terminals: &[TerminalId(30)],
-        },
-        TerminalSet {
-            id: 72,
-            terminals: &[TerminalId(31)],
-        },
-        TerminalSet {
-            id: 73,
-            terminals: &[TerminalId(32)],
-        },
-        TerminalSet {
-            id: 74,
-            terminals: &[TerminalId(33)],
-        },
-        TerminalSet {
-            id: 75,
-            terminals: &[TerminalId(34)],
-        },
-        TerminalSet {
-            id: 76,
-            terminals: &[TerminalId(35)],
-        },
-        TerminalSet {
-            id: 77,
-            terminals: &[TerminalId(36)],
-        },
-        TerminalSet {
-            id: 78,
-            terminals: &[TerminalId(37)],
-        },
-        TerminalSet {
-            id: 79,
-            terminals: &[TerminalId(38)],
-        },
-        TerminalSet {
-            id: 80,
-            terminals: &[TerminalId(39)],
-        },
-        TerminalSet {
-            id: 81,
-            terminals: &[TerminalId(40)],
-        },
-        TerminalSet {
-            id: 82,
-            terminals: &[TerminalId(41)],
-        },
-        TerminalSet {
-            id: 83,
-            terminals: &[TerminalId(42)],
-        },
-        TerminalSet {
-            id: 84,
-            terminals: &[TerminalId(43)],
-        },
-    ];
+    const SINGLE_TERMINAL_SETS: &'static [TerminalSet] = &SINGLE_TERMINAL_SETS;
     fn nonterminal_id(name: &str) -> Option<NonterminalId> {
         match name {
             "Program" => Some(PROGRAM),
@@ -2027,13 +2005,11 @@ impl Grammar for LoxGrammar {
             "Block" => Some(BLOCK),
             "Plus_0" => Some(PLUS_0),
             "Star_0" => Some(STAR_0),
-            "Group_0" => Some(GROUP_0),
             "Opt_0" => Some(OPT_0),
             "Plus_1" => Some(PLUS_1),
             "Star_1" => Some(STAR_1),
             "Plus_2" => Some(PLUS_2),
             "Star_2" => Some(STAR_2),
-            "Group_1" => Some(GROUP_1),
             "Opt_1" => Some(OPT_1),
             "Alt_0" => Some(ALT_0),
             "Opt_2" => Some(OPT_2),
@@ -2383,11 +2359,6 @@ pub static FOLLOW_SET_STAR_0: TerminalSet = TerminalSet {
     id: 7,
     terminals: &[TerminalId(5), TerminalId(9), TerminalId(43)],
 };
-// Group_0 { Layout, "{", EOF }
-pub static FOLLOW_SET_GROUP_0: TerminalSet = TerminalSet {
-    id: 8,
-    terminals: &[TerminalId(5), TerminalId(8), TerminalId(43)],
-};
 // Opt_0 { Layout, "{", EOF }
 pub static FOLLOW_SET_OPT_0: TerminalSet = TerminalSet {
     id: 8,
@@ -2417,11 +2388,6 @@ pub static FOLLOW_SET_PLUS_2: TerminalSet = TerminalSet {
 pub static FOLLOW_SET_STAR_2: TerminalSet = TerminalSet {
     id: 11,
     terminals: &[TerminalId(5), TerminalId(13), TerminalId(43)],
-};
-// Group_1 { Layout, ";", EOF }
-pub static FOLLOW_SET_GROUP_1: TerminalSet = TerminalSet {
-    id: 12,
-    terminals: &[TerminalId(5), TerminalId(16), TerminalId(43)],
 };
 // Opt_1 { Layout, ";", EOF }
 pub static FOLLOW_SET_OPT_1: TerminalSet = TerminalSet {
@@ -2761,11 +2727,6 @@ pub static RETURN_SLOT_LOOKAHEAD_ALT_0_ALT1_POS1: TerminalSet = TerminalSet {
 pub static RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1: TerminalSet = TerminalSet {
     id: 39,
     terminals: &[TerminalId(12)],
-};
-// Group_0 { "<" }
-pub static FIRST_SET_GROUP_0: TerminalSet = TerminalSet {
-    id: 40,
-    terminals: &[TerminalId(7)],
 };
 // Program
 // 0: Star_0
@@ -4610,7 +4571,7 @@ pub static PREDICTION_STAR_0: Prediction = {
     }
 };
 // Opt_0
-// 0: Group_0
+// 0: "<" Layout Id
 // 1: ()
 pub static PREDICTION_OPT_0: Prediction = {
     // Layout
@@ -5332,148 +5293,8 @@ pub static PREDICTION_STAR_2: Prediction = {
         end_of_input: TERMINALS_4,
     }
 };
-// Group_1
-// 0: "=" Layout Expr(0)
-pub static PREDICTION_GROUP_1: Prediction = {
-    // "="
-    const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(15), 0)];
-    Prediction {
-        ascii: [
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            TERMINALS_1,
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-            &[],
-        ],
-        non_ascii: &[],
-        end_of_input: &[],
-    }
-};
 // Opt_1
-// 0: Group_1
+// 0: "=" Layout Expr(0)
 // 1: ()
 pub static PREDICTION_OPT_1: Prediction = {
     // Layout

@@ -11,12 +11,16 @@ use iguana_runtime::input::Span;
 #[cfg(feature = "debug-trace")]
 use iguana_runtime::trace::TraceEvent;
 use iguana_runtime::{
-    arena::{Arena, ArenaIdVec, ArenaMap, ArenaVec},
+    arena::{Arena, ArenaIdVec, ArenaMap, ArenaVec, ChunkedArenaVec},
     descriptor::Descriptor,
     env::Env,
-    gss::{GSSIndex, GSSNode},
+    gss::GSSNode,
     ids::{BindingId, EnvId, GssNodeId, NonterminalId, SPPFNodeId, SlotId, TerminalId},
     input::Input,
+    node_index::{
+        GSSNodeIndex, GSSNodeKey, IntermediateNodeIndex, IntermediateNodeKey, TerminalNodeIndex,
+        TerminalNodeKey,
+    },
     parser::{
         DD_GSS_INDEX_CAPACITY_DIVISOR, DESCRIPTORS_CAPACITY_DIVISOR, DESCRIPTORS_CAPACITY_FLOOR,
         ENVS_CAPACITY_MULTIPLIER, GLLFailure, GLLFailureKind, GSS_CAPACITY_MULTIPLIER, Parser,
@@ -27,7 +31,6 @@ use iguana_runtime::{
     result::{ParseError, ParseSuccess},
     scanner::{Scanner, TerminalSet},
     sppf::{IntermediateNode, NonterminalNode, SPPFNode, TerminalNode},
-    utils::lazy_inline_maps::LazyInlineMaps,
 };
 use rustc_hash::FxHashMap;
 use std::cell::OnceCell;
@@ -66,14 +69,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     gss_node_id
                 );
                 match slot_id {
-                    // Program : . Star_0
-                    SlotId(0) => {
+                    // Program : . Star_0, and Block : "{" Layout . Star_0 Layout "}"
+                    SlotId(0) | SlotId(110) => {
                         self.create(
                             NonterminalId(7),
                             &PREDICTION_STAR_0,
                             result,
                             gss_node_id,
-                            SlotId(1),
+                            slot_id.next(),
                             env,
                         );
                     }
@@ -82,7 +85,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(1), result, None, &FOLLOW_SET_PROGRAM);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PROGRAM);
                     }
                     // Declaration : . [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
                     // Layout "{" Layout Star_1 Layout "}"
@@ -96,80 +99,79 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(6),
                                 input_index,
-                                SlotId(2),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(3), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(3), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] . Layout Id Layout Opt_0
-                                    // Layout "{" Layout Star_1 Layout "}"
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(3));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
                     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] . Layout Id Layout Opt_0
-                    // Layout "{" Layout Star_1 Layout "}"
-                    SlotId(3) => {
+                    // Layout "{" Layout Star_1 Layout "}", and 93 more slots
+                    SlotId(3) | SlotId(5) | SlotId(7) | SlotId(9) | SlotId(11) | SlotId(15)
+                    | SlotId(23) | SlotId(25) | SlotId(27) | SlotId(29) | SlotId(33)
+                    | SlotId(35) | SlotId(37) | SlotId(41) | SlotId(45) | SlotId(47)
+                    | SlotId(49) | SlotId(51) | SlotId(53) | SlotId(55) | SlotId(57)
+                    | SlotId(61) | SlotId(63) | SlotId(65) | SlotId(67) | SlotId(71)
+                    | SlotId(73) | SlotId(75) | SlotId(77) | SlotId(79) | SlotId(81)
+                    | SlotId(85) | SlotId(87) | SlotId(91) | SlotId(93) | SlotId(97)
+                    | SlotId(99) | SlotId(101) | SlotId(103) | SlotId(109) | SlotId(111)
+                    | SlotId(206) | SlotId(208) | SlotId(210) | SlotId(217) | SlotId(219)
+                    | SlotId(245) | SlotId(247) | SlotId(252) | SlotId(254) | SlotId(259)
+                    | SlotId(264) | SlotId(271) | SlotId(273) | SlotId(280) | SlotId(282)
+                    | SlotId(289) | SlotId(291) | SlotId(298) | SlotId(300) | SlotId(307)
+                    | SlotId(309) | SlotId(316) | SlotId(318) | SlotId(325) | SlotId(327)
+                    | SlotId(334) | SlotId(336) | SlotId(343) | SlotId(345) | SlotId(352)
+                    | SlotId(354) | SlotId(361) | SlotId(363) | SlotId(370) | SlotId(372)
+                    | SlotId(379) | SlotId(381) | SlotId(115) | SlotId(124) | SlotId(129)
+                    | SlotId(138) | SlotId(140) | SlotId(149) | SlotId(156) | SlotId(165)
+                    | SlotId(167) | SlotId(177) | SlotId(181) | SlotId(185) | SlotId(189)
+                    | SlotId(193) | SlotId(197) | SlotId(201) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(5),
                             input_index,
-                            SlotId(3),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(4), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout . Id Layout Opt_0
-                                // Layout "{" Layout Star_1 Layout "}"
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(4));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout . Id Layout Opt_0
-                    // Layout "{" Layout Star_1 Layout "}"
-                    SlotId(4) => {
+                    // Layout "{" Layout Star_1 Layout "}", and 5 more slots
+                    SlotId(4) | SlotId(34) | SlotId(220) | SlotId(255) | SlotId(125)
+                    | SlotId(141) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(0),
                             input_index,
-                            SlotId(4),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(5), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id . Layout Opt_0
-                                // Layout "{" Layout Star_1 Layout "}"
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(5));
-                            }
-                        }
-                    }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id . Layout Opt_0
-                    // Layout "{" Layout Star_1 Layout "}"
-                    SlotId(5) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(5),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(6), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout . Opt_0
-                                // Layout "{" Layout Star_1 Layout "}"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(6));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
@@ -177,33 +179,13 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Layout "{" Layout Star_1 Layout "}"
                     SlotId(6) => {
                         self.create(
-                            NonterminalId(9),
+                            NonterminalId(8),
                             &PREDICTION_OPT_0,
                             result,
                             gss_node_id,
-                            SlotId(7),
+                            slot_id.next(),
                             env,
                         );
-                    }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0 .
-                    // Layout "{" Layout Star_1 Layout "}"
-                    SlotId(7) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(7),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(8), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                                // Layout . "{" Layout Star_1 Layout "}"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(8));
-                            }
-                        }
                     }
                     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
                     // Layout . "{" Layout Star_1 Layout "}"
@@ -211,37 +193,18 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(8),
                             input_index,
-                            SlotId(8),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(9), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                                // Layout "{" . Layout Star_1 Layout "}"
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(9));
-                            }
-                        }
-                    }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                    // Layout "{" . Layout Star_1 Layout "}"
-                    SlotId(9) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(9),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(10), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                                // Layout "{" Layout . Star_1 Layout "}"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(10));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
@@ -249,67 +212,42 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Layout "{" Layout . Star_1 Layout "}"
                     SlotId(10) => {
                         self.create(
-                            NonterminalId(11),
+                            NonterminalId(10),
                             &PREDICTION_STAR_1,
                             result,
                             gss_node_id,
-                            SlotId(11),
+                            slot_id.next(),
                             env,
                         );
                     }
                     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                    // Layout "{" Layout Star_1 . Layout "}"
-                    SlotId(11) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(11),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(12), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                                // Layout "{" Layout Star_1 Layout . "}"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(12));
-                            }
-                        }
-                    }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                    // Layout "{" Layout Star_1 Layout . "}"
-                    SlotId(12) => {
+                    // Layout "{" Layout Star_1 Layout . "}", and Block : "{" Layout Star_0 Layout . "}"
+                    SlotId(12) | SlotId(112) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(9),
                             input_index,
-                            SlotId(12),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(13), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                                // Layout "{" Layout Star_1 Layout "}".
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(13));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
-                    // Layout "{" Layout Star_1 Layout "}".
-                    SlotId(13) => {
+                    // Layout "{" Layout Star_1 Layout "}"., and 3 more slots
+                    SlotId(13) | SlotId(17) | SlotId(19) | SlotId(21) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(13),
-                            result,
-                            None,
-                            &FOLLOW_SET_DECLARATION,
-                        );
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_DECLARATION);
                     }
                     // Declaration : . [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] Layout Function
                     SlotId(14) => {
@@ -322,253 +260,130 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(10),
                                 input_index,
-                                SlotId(14),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(15), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(15), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Declaration : [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] . Layout Function
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(15));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] . Layout Function
-                    SlotId(15) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(15),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(16), env)
-                            {
-                                // Declaration : [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] Layout . Function
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(16));
-                            }
-                        }
-                    }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] Layout . Function
-                    SlotId(16) => {
+                    // Declaration : [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] Layout . Function, and 3 more
+                    // slots
+                    SlotId(16) | SlotId(130) | SlotId(132) | SlotId(184) => {
                         self.create(
                             NonterminalId(2),
                             &PREDICTION_FUNCTION,
                             result,
                             gss_node_id,
-                            SlotId(17),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Declaration : [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] Layout Function.
-                    SlotId(17) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(17),
-                            result,
-                            None,
-                            &FOLLOW_SET_DECLARATION,
-                        );
-                    }
-                    // Declaration : . VarDecl
-                    SlotId(18) => {
+                    // Declaration : . VarDecl, and 2 more slots
+                    SlotId(18) | SlotId(153) | SlotId(188) => {
                         self.create(
                             NonterminalId(3),
                             &PREDICTION_VAR_DECL,
                             result,
                             gss_node_id,
-                            SlotId(19),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Declaration : VarDecl.
-                    SlotId(19) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(19),
-                            result,
-                            None,
-                            &FOLLOW_SET_DECLARATION,
-                        );
-                    }
-                    // Declaration : . Statement
-                    SlotId(20) => {
+                    // Declaration : . Statement, and 6 more slots
+                    SlotId(20) | SlotId(58) | SlotId(68) | SlotId(78) | SlotId(82)
+                    | SlotId(104) | SlotId(192) => {
                         self.create(
                             NonterminalId(4),
                             &PREDICTION_STATEMENT,
                             result,
                             gss_node_id,
-                            SlotId(21),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Declaration : Statement.
-                    SlotId(21) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(21),
-                            result,
-                            None,
-                            &FOLLOW_SET_DECLARATION,
-                        );
-                    }
-                    // Function : . Id Layout "(" Layout Star_2 Layout ")" Layout Block
-                    SlotId(22) => {
+                    // Function : . Id Layout "(" Layout Star_2 Layout ")" Layout Block, and 2 more slots
+                    SlotId(22) | SlotId(241) | SlotId(143) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(0),
                             input_index,
-                            SlotId(22),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Function : Id . Layout "(" Layout Star_2 Layout ")" Layout Block
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(23));
+                            next = Some(slot_id.next());
                         }
                     }
-                    // Function : Id . Layout "(" Layout Star_2 Layout ")" Layout Block
-                    SlotId(23) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(23),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(24), env)
-                            {
-                                // Function : Id Layout . "(" Layout Star_2 Layout ")" Layout Block
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(24));
-                            }
-                        }
-                    }
-                    // Function : Id Layout . "(" Layout Star_2 Layout ")" Layout Block
-                    SlotId(24) => {
+                    // Function : Id Layout . "(" Layout Star_2 Layout ")" Layout Block, and 5 more slots
+                    SlotId(24) | SlotId(46) | SlotId(62) | SlotId(72) | SlotId(98)
+                    | SlotId(207) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(11),
                             input_index,
-                            SlotId(24),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(25), env)
-                            {
-                                // Function : Id Layout "(" . Layout Star_2 Layout ")" Layout Block
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(25));
-                            }
-                        }
-                    }
-                    // Function : Id Layout "(" . Layout Star_2 Layout ")" Layout Block
-                    SlotId(25) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(25),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(26), env)
-                            {
-                                // Function : Id Layout "(" Layout . Star_2 Layout ")" Layout Block
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(26));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Function : Id Layout "(" Layout . Star_2 Layout ")" Layout Block
                     SlotId(26) => {
                         self.create(
-                            NonterminalId(13),
+                            NonterminalId(12),
                             &PREDICTION_STAR_2,
                             result,
                             gss_node_id,
-                            SlotId(27),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Function : Id Layout "(" Layout Star_2 . Layout ")" Layout Block
-                    SlotId(27) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(27),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(28), env)
-                            {
-                                // Function : Id Layout "(" Layout Star_2 Layout . ")" Layout Block
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(28));
-                            }
-                        }
-                    }
-                    // Function : Id Layout "(" Layout Star_2 Layout . ")" Layout Block
-                    SlotId(28) => {
+                    // Function : Id Layout "(" Layout Star_2 Layout . ")" Layout Block, and 6 more slots
+                    SlotId(28) | SlotId(56) | SlotId(66) | SlotId(76) | SlotId(102)
+                    | SlotId(211) | SlotId(248) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(13),
                             input_index,
-                            SlotId(28),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(29), env)
-                            {
-                                // Function : Id Layout "(" Layout Star_2 Layout ")" . Layout Block
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(29));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
-                    // Function : Id Layout "(" Layout Star_2 Layout ")" . Layout Block
-                    SlotId(29) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(29),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(30), env)
-                            {
-                                // Function : Id Layout "(" Layout Star_2 Layout ")" Layout . Block
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(30));
-                            }
-                        }
-                    }
-                    // Function : Id Layout "(" Layout Star_2 Layout ")" Layout . Block
-                    SlotId(30) => {
+                    // Function : Id Layout "(" Layout Star_2 Layout ")" Layout . Block, and 2 more slots
+                    SlotId(30) | SlotId(106) | SlotId(196) => {
                         self.create(
                             NonterminalId(5),
                             &PREDICTION_BLOCK,
                             result,
                             gss_node_id,
-                            SlotId(31),
+                            slot_id.next(),
                             env,
                         );
                     }
@@ -577,7 +392,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(31), result, None, &FOLLOW_SET_FUNCTION);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_FUNCTION);
                     }
                     // VarDecl : . [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 Layout
                     // ";"
@@ -591,80 +406,18 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(14),
                                 input_index,
-                                SlotId(32),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(33), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(33), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] . Layout Id Layout Opt_1 Layout
-                                    // ";"
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(33));
+                                    next = Some(slot_id.next());
                                 }
-                            }
-                        }
-                    }
-                    // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] . Layout Id Layout Opt_1 Layout
-                    // ";"
-                    SlotId(33) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(33),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(34), env)
-                            {
-                                // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout . Id Layout Opt_1 Layout
-                                // ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(34));
-                            }
-                        }
-                    }
-                    // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout . Id Layout Opt_1 Layout
-                    // ";"
-                    SlotId(34) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(0),
-                            input_index,
-                            SlotId(34),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(35), env)
-                            {
-                                // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id . Layout Opt_1 Layout
-                                // ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(35));
-                            }
-                        }
-                    }
-                    // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id . Layout Opt_1 Layout
-                    // ";"
-                    SlotId(35) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(35),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(36), env)
-                            {
-                                // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout . Opt_1 Layout
-                                // ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(36));
                             }
                         }
                     }
@@ -672,50 +425,33 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // ";"
                     SlotId(36) => {
                         self.create(
-                            NonterminalId(15),
+                            NonterminalId(13),
                             &PREDICTION_OPT_1,
                             result,
                             gss_node_id,
-                            SlotId(37),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 . Layout
-                    // ";"
-                    SlotId(37) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(37),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(38), env)
-                            {
-                                // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 Layout .
-                                // ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(38));
-                            }
-                        }
-                    }
                     // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 Layout .
-                    // ";"
-                    SlotId(38) => {
+                    // ";", and 5 more slots
+                    SlotId(38) | SlotId(42) | SlotId(52) | SlotId(88) | SlotId(94)
+                    | SlotId(157) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(16),
                             input_index,
-                            SlotId(38),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(39), env)
-                            {
-                                // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 Layout ";".
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(39));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
@@ -724,54 +460,21 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(39), result, None, &FOLLOW_SET_VAR_DECL);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_VAR_DECL);
                     }
-                    // Statement : . Expr(0) Layout ";"
-                    SlotId(40) => {
-                        self.create_expr(result, gss_node_id, SlotId(41), env, 0);
+                    // Statement : . Expr(0) Layout ";", and 11 more slots
+                    SlotId(40) | SlotId(64) | SlotId(74) | SlotId(86) | SlotId(100)
+                    | SlotId(246) | SlotId(150) | SlotId(155) | SlotId(161) | SlotId(168)
+                    | SlotId(170) | SlotId(200) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 0);
                     }
-                    // Statement : Expr(0) . Layout ";"
-                    SlotId(41) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(41),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(42), env)
-                            {
-                                // Statement : Expr(0) Layout . ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(42));
-                            }
-                        }
-                    }
-                    // Statement : Expr(0) Layout . ";"
-                    SlotId(42) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
-                            input_index,
-                            SlotId(42),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(43), env)
-                            {
-                                // Statement : Expr(0) Layout ";".
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(43));
-                            }
-                        }
-                    }
-                    // Statement : Expr(0) Layout ";".
-                    SlotId(43) => {
+                    // Statement : Expr(0) Layout ";"., and 7 more slots
+                    SlotId(43) | SlotId(59) | SlotId(69) | SlotId(83) | SlotId(89) | SlotId(95)
+                    | SlotId(105) | SlotId(107) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(43), result, None, &FOLLOW_SET_STATEMENT);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STATEMENT);
                     }
                     // Statement : . [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
                     // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
@@ -785,80 +488,18 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(17),
                                 input_index,
-                                SlotId(44),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(45), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(45), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Alt_0 Layout
-                                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(45));
+                                    next = Some(slot_id.next());
                                 }
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(45) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(45),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(46), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Alt_0 Layout
-                                // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(46));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(46) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
-                            input_index,
-                            SlotId(46),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(47), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Alt_0 Layout
-                                // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(47));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(47) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(47),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(48), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Alt_0 Layout
-                                // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(48));
                             }
                         }
                     }
@@ -866,201 +507,31 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
                     SlotId(48) => {
                         self.create(
-                            NonterminalId(16),
+                            NonterminalId(14),
                             &PREDICTION_ALT_0,
                             result,
                             gss_node_id,
-                            SlotId(49),
+                            slot_id.next(),
                             env,
                         );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 . Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(49) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(49),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(50), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout .
-                                // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(50));
-                            }
-                        }
                     }
                     // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout .
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(50) => {
+                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement, and 2 more slots
+                    SlotId(50) | SlotId(54) | SlotId(92) => {
                         self.create(
-                            NonterminalId(17),
+                            NonterminalId(15),
                             &PREDICTION_OPT_2,
                             result,
                             gss_node_id,
-                            SlotId(51),
+                            slot_id.next(),
                             env,
                         );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 . Layout ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(51) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(51),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(52), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                                // Opt_2 Layout . ";" Layout Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(52));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout . ";" Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(52) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
-                            input_index,
-                            SlotId(52),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(53), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                                // Opt_2 Layout ";" . Layout Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(53));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" . Layout Opt_2 Layout ")" Layout Statement
-                    SlotId(53) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(53),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(54), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                                // Opt_2 Layout ";" Layout . Opt_2 Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(54));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout . Opt_2 Layout ")" Layout Statement
-                    SlotId(54) => {
-                        self.create(
-                            NonterminalId(17),
-                            &PREDICTION_OPT_2,
-                            result,
-                            gss_node_id,
-                            SlotId(55),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 . Layout ")" Layout Statement
-                    SlotId(55) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(55),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(56), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                                // Opt_2 Layout ";" Layout Opt_2 Layout . ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(56));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout . ")" Layout Statement
-                    SlotId(56) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
-                            input_index,
-                            SlotId(56),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(57), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                                // Opt_2 Layout ";" Layout Opt_2 Layout ")" . Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(57));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" . Layout Statement
-                    SlotId(57) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(57),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(58), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                                // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout . Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(58));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout . Statement
-                    SlotId(58) => {
-                        self.create(
-                            NonterminalId(4),
-                            &PREDICTION_STATEMENT,
-                            result,
-                            gss_node_id,
-                            SlotId(59),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
-                    // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement.
-                    SlotId(59) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(59), result, None, &FOLLOW_SET_STATEMENT);
                     }
                     // Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement !>>> Else
-                    SlotId(60) => {
+                    // Layout ")" Layout Statement !>>> Else, and Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9
+                    // A-Z _ a-z] Layout "(" Layout Expr(0) Layout ")" Layout Statement Layout [0-9 A-Z _ a-z]
+                    // !<< "else" !>> [0-9 A-Z _ a-z] Layout Statement
+                    SlotId(60) | SlotId(70) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -1070,369 +541,18 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(18),
                                 input_index,
-                                SlotId(60),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(61), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(61), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Expr(0)
-                                    // Layout ")" Layout Statement !>>> Else
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(61));
+                                    next = Some(slot_id.next());
                                 }
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement !>>> Else
-                    SlotId(61) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(61),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(62), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Expr(0)
-                                // Layout ")" Layout Statement !>>> Else
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(62));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Expr(0)
-                    // Layout ")" Layout Statement !>>> Else
-                    SlotId(62) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
-                            input_index,
-                            SlotId(62),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(63), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Expr(0)
-                                // Layout ")" Layout Statement !>>> Else
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(63));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Expr(0)
-                    // Layout ")" Layout Statement !>>> Else
-                    SlotId(63) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(63),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(64), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Expr(0)
-                                // Layout ")" Layout Statement !>>> Else
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(64));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Expr(0)
-                    // Layout ")" Layout Statement !>>> Else
-                    SlotId(64) => {
-                        self.create_expr(result, gss_node_id, SlotId(65), env, 0);
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
-                    // Layout ")" Layout Statement !>>> Else
-                    SlotId(65) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(65),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(66), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // . ")" Layout Statement !>>> Else
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(66));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // . ")" Layout Statement !>>> Else
-                    SlotId(66) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
-                            input_index,
-                            SlotId(66),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(67), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // ")" . Layout Statement !>>> Else
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(67));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" . Layout Statement !>>> Else
-                    SlotId(67) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(67),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(68), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // ")" Layout . Statement !>>> Else
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(68));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout . Statement !>>> Else
-                    SlotId(68) => {
-                        self.create(
-                            NonterminalId(4),
-                            &PREDICTION_STATEMENT,
-                            result,
-                            gss_node_id,
-                            SlotId(69),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout Statement !>>> Else.
-                    SlotId(69) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(69), result, None, &FOLLOW_SET_STATEMENT);
-                    }
-                    // Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(70) => {
-                        if input_index == 0
-                            || self
-                                .scanner
-                                .match_token(TerminalId(41), input_index - 1)
-                                .is_none()
-                        {
-                            if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(18),
-                                input_index,
-                                SlotId(70),
-                                Some(gss_node_id),
-                            ) {
-                                if let Some(failure) =
-                                    self.post_conditions(SlotId(71), input_index, j)
-                                {
-                                    self.add_failure(j, SlotId(71), Some(gss_node_id), failure);
-                                } else {
-                                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Expr(0)
-                                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                    // Statement
-                                    input_index = j;
-                                    result = Some(right_child);
-                                    next = Some(SlotId(71));
-                                }
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(71) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(71),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(72), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Expr(0)
-                                // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(72));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Expr(0)
-                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(72) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
-                            input_index,
-                            SlotId(72),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(73), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Expr(0)
-                                // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(73));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Expr(0)
-                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(73) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(73),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(74), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Expr(0)
-                                // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(74));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Expr(0)
-                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(74) => {
-                        self.create_expr(result, gss_node_id, SlotId(75), env, 0);
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
-                    // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(75) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(75),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(76), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // . ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(76));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // . ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(76) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
-                            input_index,
-                            SlotId(76),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(77), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // ")" . Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(77));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" . Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(77) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(77),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(78), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // ")" Layout . Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(78));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout . Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(78) => {
-                        self.create(
-                            NonterminalId(4),
-                            &PREDICTION_STATEMENT,
-                            result,
-                            gss_node_id,
-                            SlotId(79),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout Statement . Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement
-                    SlotId(79) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(79),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(80), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // ")" Layout Statement Layout . [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(80));
                             }
                         }
                     }
@@ -1449,74 +569,27 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(19),
                                 input_index,
-                                SlotId(80),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(81), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(81), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
                                     if let Some(new_node) = self.create_intermediate_node(
                                         result,
                                         right_child,
-                                        SlotId(81),
+                                        slot_id.next(),
                                         env,
                                     ) {
-                                        // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                        // ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] . Layout
-                                        // Statement
                                         input_index = j;
                                         result = Some(new_node);
-                                        next = Some(SlotId(81));
+                                        next = Some(slot_id.next());
                                     }
                                 }
                             }
                         }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] . Layout
-                    // Statement
-                    SlotId(81) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(81),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(82), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                                // ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout .
-                                // Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(82));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout .
-                    // Statement
-                    SlotId(82) => {
-                        self.create(
-                            NonterminalId(4),
-                            &PREDICTION_STATEMENT,
-                            result,
-                            gss_node_id,
-                            SlotId(83),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-                    // ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
-                    // Statement.
-                    SlotId(83) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(83), result, None, &FOLLOW_SET_STATEMENT);
                     }
                     // Statement : . [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout ";"
                     SlotId(84) => {
@@ -1529,86 +602,20 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(20),
                                 input_index,
-                                SlotId(84),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(85), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(85), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] . Layout Expr(0) Layout ";"
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(85));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] . Layout Expr(0) Layout ";"
-                    SlotId(85) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(85),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(86), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout . Expr(0) Layout ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(86));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout . Expr(0) Layout ";"
-                    SlotId(86) => {
-                        self.create_expr(result, gss_node_id, SlotId(87), env, 0);
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) . Layout ";"
-                    SlotId(87) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(87),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(88), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout . ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(88));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout . ";"
-                    SlotId(88) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
-                            input_index,
-                            SlotId(88),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(89), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout ";".
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(89));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout ";".
-                    SlotId(89) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(89), result, None, &FOLLOW_SET_STATEMENT);
                     }
                     // Statement : . [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 Layout ";"
                     SlotId(90) => {
@@ -1621,93 +628,20 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(21),
                                 input_index,
-                                SlotId(90),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(91), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(91), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] . Layout Opt_2 Layout ";"
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(91));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] . Layout Opt_2 Layout ";"
-                    SlotId(91) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(91),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(92), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout . Opt_2 Layout ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(92));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout . Opt_2 Layout ";"
-                    SlotId(92) => {
-                        self.create(
-                            NonterminalId(17),
-                            &PREDICTION_OPT_2,
-                            result,
-                            gss_node_id,
-                            SlotId(93),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 . Layout ";"
-                    SlotId(93) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(93),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(94), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 Layout . ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(94));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 Layout . ";"
-                    SlotId(94) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
-                            input_index,
-                            SlotId(94),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(95), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 Layout ";".
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(95));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 Layout ";".
-                    SlotId(95) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(95), result, None, &FOLLOW_SET_STATEMENT);
                     }
                     // Statement : . [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
                     // Layout ")" Layout Statement
@@ -1721,275 +655,32 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(22),
                                 input_index,
-                                SlotId(96),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(97), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(97), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Expr(0)
-                                    // Layout ")" Layout Statement
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(97));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] . Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement
-                    SlotId(97) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(97),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(98), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Expr(0)
-                                // Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(98));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout . "(" Layout Expr(0)
-                    // Layout ")" Layout Statement
-                    SlotId(98) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
-                            input_index,
-                            SlotId(98),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(99), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Expr(0)
-                                // Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(99));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" . Layout Expr(0)
-                    // Layout ")" Layout Statement
-                    SlotId(99) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(99),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(100), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Expr(0)
-                                // Layout ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(100));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout . Expr(0)
-                    // Layout ")" Layout Statement
-                    SlotId(100) => {
-                        self.create_expr(result, gss_node_id, SlotId(101), env, 0);
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
-                    // Layout ")" Layout Statement
-                    SlotId(101) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(101),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(102), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                                // Layout . ")" Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(102));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout . ")" Layout Statement
-                    SlotId(102) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
-                            input_index,
-                            SlotId(102),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(103), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                                // Layout ")" . Layout Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(103));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout ")" . Layout Statement
-                    SlotId(103) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(103),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(104), env)
-                            {
-                                // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                                // Layout ")" Layout . Statement
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(104));
-                            }
-                        }
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout ")" Layout . Statement
-                    SlotId(104) => {
-                        self.create(
-                            NonterminalId(4),
-                            &PREDICTION_STATEMENT,
-                            result,
-                            gss_node_id,
-                            SlotId(105),
-                            env,
-                        );
-                    }
-                    // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement.
-                    SlotId(105) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(105),
-                            result,
-                            None,
-                            &FOLLOW_SET_STATEMENT,
-                        );
-                    }
-                    // Statement : . Block
-                    SlotId(106) => {
-                        self.create(
-                            NonterminalId(5),
-                            &PREDICTION_BLOCK,
-                            result,
-                            gss_node_id,
-                            SlotId(107),
-                            env,
-                        );
-                    }
-                    // Statement : Block.
-                    SlotId(107) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(107),
-                            result,
-                            None,
-                            &FOLLOW_SET_STATEMENT,
-                        );
                     }
                     // Block : . "{" Layout Star_0 Layout "}"
                     SlotId(108) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(8),
                             input_index,
-                            SlotId(108),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Block : "{" . Layout Star_0 Layout "}"
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(109));
-                        }
-                    }
-                    // Block : "{" . Layout Star_0 Layout "}"
-                    SlotId(109) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(109),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(110), env)
-                            {
-                                // Block : "{" Layout . Star_0 Layout "}"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(110));
-                            }
-                        }
-                    }
-                    // Block : "{" Layout . Star_0 Layout "}"
-                    SlotId(110) => {
-                        self.create(
-                            NonterminalId(7),
-                            &PREDICTION_STAR_0,
-                            result,
-                            gss_node_id,
-                            SlotId(111),
-                            env,
-                        );
-                    }
-                    // Block : "{" Layout Star_0 . Layout "}"
-                    SlotId(111) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(111),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(112), env)
-                            {
-                                // Block : "{" Layout Star_0 Layout . "}"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(112));
-                            }
-                        }
-                    }
-                    // Block : "{" Layout Star_0 Layout . "}"
-                    SlotId(112) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(9),
-                            input_index,
-                            SlotId(112),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(113), env)
-                            {
-                                // Block : "{" Layout Star_0 Layout "}".
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(113));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Block : "{" Layout Star_0 Layout "}".
@@ -1997,288 +688,95 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(113), result, None, &FOLLOW_SET_BLOCK);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_BLOCK);
                     }
                     // Expr(p: i32) : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout
-                    // Star_3 Layout ")" return 0
-                    SlotId(207) => {
+                    // Star_3 Layout ")" return 0, and Expr(p: i32) : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) ||
+                    // (l_pr >= 9)] Layout "." Layout Id return 0
+                    SlotId(203) | SlotId(214) => {
                         if 9 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(208));
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [9 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout
-                    // Star_3 Layout ")" return 0
-                    SlotId(208) => {
+                    // Star_3 Layout ")" return 0, and 14 more slots
+                    SlotId(204) | SlotId(215) | SlotId(269) | SlotId(278) | SlotId(287)
+                    | SlotId(296) | SlotId(305) | SlotId(314) | SlotId(323) | SlotId(332)
+                    | SlotId(341) | SlotId(350) | SlotId(359) | SlotId(368) | SlotId(377) => {
                         self.create_expr(
                             result,
                             gss_node_id,
-                            SlotId(209),
+                            slot_id.next(),
                             env,
                             self.lookup(BINDING_P, env.unwrap()),
                         );
                     }
                     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout
-                    // Star_3 Layout ")" return 0
-                    SlotId(209) => {
-                        next = Some(SlotId(210));
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] . Layout "(" Layout
-                    // Star_3 Layout ")" return 0
-                    SlotId(210) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(210),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(211), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . "(" Layout
-                                // Star_3 Layout ")" return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(211));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . "(" Layout
-                    // Star_3 Layout ")" return 0
-                    SlotId(211) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
-                            input_index,
-                            SlotId(211),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(212), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" . Layout
-                                // Star_3 Layout ")" return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(212));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" . Layout
-                    // Star_3 Layout ")" return 0
-                    SlotId(212) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(212),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(213), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout .
-                                // Star_3 Layout ")" return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(213));
-                            }
-                        }
+                    // Star_3 Layout ")" return 0, and 40 more slots
+                    SlotId(205) | SlotId(212) | SlotId(216) | SlotId(221) | SlotId(224)
+                    | SlotId(227) | SlotId(230) | SlotId(233) | SlotId(236) | SlotId(239)
+                    | SlotId(242) | SlotId(249) | SlotId(256) | SlotId(261) | SlotId(266)
+                    | SlotId(270) | SlotId(275) | SlotId(279) | SlotId(284) | SlotId(288)
+                    | SlotId(293) | SlotId(297) | SlotId(302) | SlotId(306) | SlotId(311)
+                    | SlotId(315) | SlotId(320) | SlotId(324) | SlotId(329) | SlotId(333)
+                    | SlotId(338) | SlotId(342) | SlotId(347) | SlotId(351) | SlotId(356)
+                    | SlotId(360) | SlotId(365) | SlotId(369) | SlotId(374) | SlotId(378)
+                    | SlotId(383) => {
+                        next = Some(slot_id.next());
                     }
                     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout .
                     // Star_3 Layout ")" return 0
-                    SlotId(213) => {
+                    SlotId(209) => {
                         self.create(
-                            NonterminalId(19),
+                            NonterminalId(17),
                             &PREDICTION_STAR_3,
                             result,
                             gss_node_id,
-                            SlotId(214),
+                            slot_id.next(),
                             env,
                         );
                     }
                     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
-                    // . Layout ")" return 0
-                    SlotId(214) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(214),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(215), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
-                                // Layout . ")" return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(215));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
-                    // Layout . ")" return 0
-                    SlotId(215) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
-                            input_index,
-                            SlotId(215),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(216), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
-                                // Layout ")" . return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(216));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
-                    // Layout ")" . return 0
-                    SlotId(216) => {
-                        next = Some(SlotId(217));
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
-                    // Layout ")" return 0.
-                    SlotId(217) => {
+                    // Layout ")" return 0., and 10 more slots
+                    SlotId(213) | SlotId(222) | SlotId(225) | SlotId(228) | SlotId(231)
+                    | SlotId(234) | SlotId(237) | SlotId(240) | SlotId(243) | SlotId(250)
+                    | SlotId(257) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 0;
                         self.pop(
                             gss_node_id,
-                            SlotId(217),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
                     }
-                    // Expr(p: i32) : . [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id
-                    // return 0
-                    SlotId(218) => {
-                        if 9 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(219));
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id
-                    // return 0
-                    SlotId(219) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(220),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id
-                    // return 0
-                    SlotId(220) => {
-                        next = Some(SlotId(221));
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] . Layout "." Layout Id
-                    // return 0
-                    SlotId(221) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(221),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(222), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . "." Layout Id
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(222));
-                            }
-                        }
-                    }
                     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout . "." Layout Id
-                    // return 0
-                    SlotId(222) => {
+                    // return 0, and Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout . "."
+                    // Layout Id return 0
+                    SlotId(218) | SlotId(253) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(23),
                             input_index,
-                            SlotId(222),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(223), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." . Layout Id
-                                // return 0
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(223));
+                                next = Some(slot_id.next());
                             }
                         }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." . Layout Id
-                    // return 0
-                    SlotId(223) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(223),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(224), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout . Id
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(224));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout . Id
-                    // return 0
-                    SlotId(224) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(0),
-                            input_index,
-                            SlotId(224),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(225), env)
-                            {
-                                // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id .
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(225));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id .
-                    // return 0
-                    SlotId(225) => {
-                        next = Some(SlotId(226));
-                    }
-                    // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id
-                    // return 0.
-                    SlotId(226) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(226),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "true" !>> [0-9 A-Z _ a-z] return 0
-                    SlotId(227) => {
+                    SlotId(223) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -2288,42 +786,23 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(24),
                                 input_index,
-                                SlotId(227),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(228), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(228), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "true" !>> [0-9 A-Z _ a-z] . return 0
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(228));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "true" !>> [0-9 A-Z _ a-z] . return 0
-                    SlotId(228) => {
-                        next = Some(SlotId(229));
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "true" !>> [0-9 A-Z _ a-z] return 0.
-                    SlotId(229) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(229),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
                     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "false" !>> [0-9 A-Z _ a-z] return 0
-                    SlotId(230) => {
+                    SlotId(226) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -2333,42 +812,23 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(25),
                                 input_index,
-                                SlotId(230),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(231), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(231), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "false" !>> [0-9 A-Z _ a-z] . return 0
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(231));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "false" !>> [0-9 A-Z _ a-z] . return 0
-                    SlotId(231) => {
-                        next = Some(SlotId(232));
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "false" !>> [0-9 A-Z _ a-z] return 0.
-                    SlotId(232) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(232),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
                     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "nil" !>> [0-9 A-Z _ a-z] return 0
-                    SlotId(233) => {
+                    SlotId(229) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -2378,42 +838,23 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(26),
                                 input_index,
-                                SlotId(233),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(234), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(234), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "nil" !>> [0-9 A-Z _ a-z] . return 0
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(234));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "nil" !>> [0-9 A-Z _ a-z] . return 0
-                    SlotId(234) => {
-                        next = Some(SlotId(235));
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "nil" !>> [0-9 A-Z _ a-z] return 0.
-                    SlotId(235) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(235),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
                     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "this" !>> [0-9 A-Z _ a-z] return 0
-                    SlotId(236) => {
+                    SlotId(232) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -2423,229 +864,63 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(27),
                                 input_index,
-                                SlotId(236),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(237), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(237), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "this" !>> [0-9 A-Z _ a-z] . return 0
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(237));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "this" !>> [0-9 A-Z _ a-z] . return 0
-                    SlotId(237) => {
-                        next = Some(SlotId(238));
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "this" !>> [0-9 A-Z _ a-z] return 0.
-                    SlotId(238) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(238),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
                     // Expr(p: i32) : . Number return 0
-                    SlotId(239) => {
+                    SlotId(235) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(3),
                             input_index,
-                            SlotId(239),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Expr(p: i32) : Number . return 0
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(240));
+                            next = Some(slot_id.next());
                         }
                     }
-                    // Expr(p: i32) : Number . return 0
-                    SlotId(240) => {
-                        next = Some(SlotId(241));
-                    }
-                    // Expr(p: i32) : Number return 0.
-                    SlotId(241) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(241),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
                     // Expr(p: i32) : . String return 0
-                    SlotId(242) => {
+                    SlotId(238) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(4),
                             input_index,
-                            SlotId(242),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Expr(p: i32) : String . return 0
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(243));
+                            next = Some(slot_id.next());
                         }
-                    }
-                    // Expr(p: i32) : String . return 0
-                    SlotId(243) => {
-                        next = Some(SlotId(244));
-                    }
-                    // Expr(p: i32) : String return 0.
-                    SlotId(244) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(244),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
-                    // Expr(p: i32) : . Id return 0
-                    SlotId(245) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(0),
-                            input_index,
-                            SlotId(245),
-                            Some(gss_node_id),
-                        ) {
-                            // Expr(p: i32) : Id . return 0
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(246));
-                        }
-                    }
-                    // Expr(p: i32) : Id . return 0
-                    SlotId(246) => {
-                        next = Some(SlotId(247));
-                    }
-                    // Expr(p: i32) : Id return 0.
-                    SlotId(247) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(247),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . "(" Layout Expr(0) Layout ")" return 0
-                    SlotId(248) => {
+                    SlotId(244) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(11),
                             input_index,
-                            SlotId(248),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Expr(p: i32) : "(" . Layout Expr(0) Layout ")" return 0
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(249));
+                            next = Some(slot_id.next());
                         }
-                    }
-                    // Expr(p: i32) : "(" . Layout Expr(0) Layout ")" return 0
-                    SlotId(249) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(249),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(250), env)
-                            {
-                                // Expr(p: i32) : "(" Layout . Expr(0) Layout ")" return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(250));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : "(" Layout . Expr(0) Layout ")" return 0
-                    SlotId(250) => {
-                        self.create_expr(result, gss_node_id, SlotId(251), env, 0);
-                    }
-                    // Expr(p: i32) : "(" Layout Expr(0) . Layout ")" return 0
-                    SlotId(251) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(251),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(252), env)
-                            {
-                                // Expr(p: i32) : "(" Layout Expr(0) Layout . ")" return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(252));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : "(" Layout Expr(0) Layout . ")" return 0
-                    SlotId(252) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
-                            input_index,
-                            SlotId(252),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(253), env)
-                            {
-                                // Expr(p: i32) : "(" Layout Expr(0) Layout ")" . return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(253));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : "(" Layout Expr(0) Layout ")" . return 0
-                    SlotId(253) => {
-                        next = Some(SlotId(254));
-                    }
-                    // Expr(p: i32) : "(" Layout Expr(0) Layout ")" return 0.
-                    SlotId(254) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(254),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id
                     // return 0
-                    SlotId(255) => {
+                    SlotId(251) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -2655,1357 +930,397 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(28),
                                 input_index,
-                                SlotId(255),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(256), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(256), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
-                                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] . Layout "." Layout Id
-                                    // return 0
                                     input_index = j;
                                     result = Some(right_child);
-                                    next = Some(SlotId(256));
+                                    next = Some(slot_id.next());
                                 }
                             }
                         }
                     }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] . Layout "." Layout Id
-                    // return 0
-                    SlotId(256) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(256),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(257), env)
-                            {
-                                // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout . "." Layout Id
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(257));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout . "." Layout Id
-                    // return 0
-                    SlotId(257) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(23),
-                            input_index,
-                            SlotId(257),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(258), env)
-                            {
-                                // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." . Layout Id
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(258));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." . Layout Id
-                    // return 0
-                    SlotId(258) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(258),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(259), env)
-                            {
-                                // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout . Id
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(259));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout . Id
-                    // return 0
-                    SlotId(259) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(0),
-                            input_index,
-                            SlotId(259),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(260), env)
-                            {
-                                // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id .
-                                // return 0
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(260));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id .
-                    // return 0
-                    SlotId(260) => {
-                        next = Some(SlotId(261));
-                    }
-                    // Expr(p: i32) : [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id return
-                    // 0.
-                    SlotId(261) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 0;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(261),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
                     // Expr(p: i32) : . "!" Layout Expr(8) return 8
-                    SlotId(262) => {
+                    SlotId(258) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(29),
                             input_index,
-                            SlotId(262),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Expr(p: i32) : "!" . Layout Expr(8) return 8
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(263));
+                            next = Some(slot_id.next());
                         }
                     }
-                    // Expr(p: i32) : "!" . Layout Expr(8) return 8
-                    SlotId(263) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(263),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(264), env)
-                            {
-                                // Expr(p: i32) : "!" Layout . Expr(8) return 8
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(264));
-                            }
-                        }
+                    // Expr(p: i32) : "!" Layout . Expr(8) return 8, and 3 more slots
+                    SlotId(260) | SlotId(265) | SlotId(274) | SlotId(283) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 8);
                     }
-                    // Expr(p: i32) : "!" Layout . Expr(8) return 8
-                    SlotId(264) => {
-                        self.create_expr(result, gss_node_id, SlotId(265), env, 8);
-                    }
-                    // Expr(p: i32) : "!" Layout Expr(8) . return 8
-                    SlotId(265) => {
-                        next = Some(SlotId(266));
-                    }
-                    // Expr(p: i32) : "!" Layout Expr(8) return 8.
-                    SlotId(266) => {
+                    // Expr(p: i32) : "!" Layout Expr(8) return 8., and Expr(p: i32) : "-" Layout Expr(8) return
+                    // 8.
+                    SlotId(262) | SlotId(267) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 8;
                         self.pop(
                             gss_node_id,
-                            SlotId(266),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
                     }
                     // Expr(p: i32) : . "-" Layout Expr(8) return 8
-                    SlotId(267) => {
+                    SlotId(263) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(30),
                             input_index,
-                            SlotId(267),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Expr(p: i32) : "-" . Layout Expr(8) return 8
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(268));
+                            next = Some(slot_id.next());
                         }
-                    }
-                    // Expr(p: i32) : "-" . Layout Expr(8) return 8
-                    SlotId(268) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(268),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(269), env)
-                            {
-                                // Expr(p: i32) : "-" Layout . Expr(8) return 8
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(269));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : "-" Layout . Expr(8) return 8
-                    SlotId(269) => {
-                        self.create_expr(result, gss_node_id, SlotId(270), env, 8);
-                    }
-                    // Expr(p: i32) : "-" Layout Expr(8) . return 8
-                    SlotId(270) => {
-                        next = Some(SlotId(271));
-                    }
-                    // Expr(p: i32) : "-" Layout Expr(8) return 8.
-                    SlotId(271) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 8;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(271),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
-                    // Expr(8) return 7
-                    SlotId(272) => {
+                    // Expr(8) return 7, and Expr(p: i32) : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)]
+                    // Layout "/" Layout Expr(8) return 7
+                    SlotId(268) | SlotId(277) => {
                         if 7 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(273));
-                        }
-                    }
-                    // Expr(p: i32) : [7 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
-                    // Expr(8) return 7
-                    SlotId(273) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(274),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
-                    // Expr(8) return 7
-                    SlotId(274) => {
-                        next = Some(SlotId(275));
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] . Layout "*" Layout
-                    // Expr(8) return 7
-                    SlotId(275) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(275),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(276), env)
-                            {
-                                // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . "*" Layout
-                                // Expr(8) return 7
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(276));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . "*" Layout
                     // Expr(8) return 7
-                    SlotId(276) => {
+                    SlotId(272) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(31),
                             input_index,
-                            SlotId(276),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(277), env)
-                            {
-                                // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" . Layout
-                                // Expr(8) return 7
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(277));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" . Layout
-                    // Expr(8) return 7
-                    SlotId(277) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(277),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(278), env)
-                            {
-                                // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout .
-                                // Expr(8) return 7
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(278));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout .
-                    // Expr(8) return 7
-                    SlotId(278) => {
-                        self.create_expr(result, gss_node_id, SlotId(279), env, 8);
-                    }
                     // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
-                    // Expr(8) . return 7
-                    SlotId(279) => {
-                        next = Some(SlotId(280));
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
-                    // Expr(8) return 7.
-                    SlotId(280) => {
+                    // Expr(8) return 7., and Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)]
+                    // Layout "/" Layout Expr(8) return 7.
+                    SlotId(276) | SlotId(285) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 7;
                         self.pop(
                             gss_node_id,
-                            SlotId(280),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
-                    }
-                    // Expr(p: i32) : . [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
-                    // Expr(8) return 7
-                    SlotId(281) => {
-                        if 7 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(282));
-                        }
-                    }
-                    // Expr(p: i32) : [7 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
-                    // Expr(8) return 7
-                    SlotId(282) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(283),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
-                    // Expr(8) return 7
-                    SlotId(283) => {
-                        next = Some(SlotId(284));
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] . Layout "/" Layout
-                    // Expr(8) return 7
-                    SlotId(284) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(284),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(285), env)
-                            {
-                                // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . "/" Layout
-                                // Expr(8) return 7
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(285));
-                            }
-                        }
                     }
                     // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout . "/" Layout
                     // Expr(8) return 7
-                    SlotId(285) => {
+                    SlotId(281) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(32),
                             input_index,
-                            SlotId(285),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(286), env)
-                            {
-                                // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" . Layout
-                                // Expr(8) return 7
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(286));
+                                next = Some(slot_id.next());
                             }
                         }
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" . Layout
-                    // Expr(8) return 7
-                    SlotId(286) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(286),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(287), env)
-                            {
-                                // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout .
-                                // Expr(8) return 7
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(287));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout .
-                    // Expr(8) return 7
-                    SlotId(287) => {
-                        self.create_expr(result, gss_node_id, SlotId(288), env, 8);
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
-                    // Expr(8) . return 7
-                    SlotId(288) => {
-                        next = Some(SlotId(289));
-                    }
-                    // Expr(p: i32) : [7 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
-                    // Expr(8) return 7.
-                    SlotId(289) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 7;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(289),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
-                    // Expr(7) return 6
-                    SlotId(290) => {
+                    // Expr(7) return 6, and Expr(p: i32) : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)]
+                    // Layout "-" Layout Expr(7) return 6
+                    SlotId(286) | SlotId(295) => {
                         if 6 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(291));
-                        }
-                    }
-                    // Expr(p: i32) : [6 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
-                    // Expr(7) return 6
-                    SlotId(291) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(292),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
-                    // Expr(7) return 6
-                    SlotId(292) => {
-                        next = Some(SlotId(293));
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] . Layout "+" Layout
-                    // Expr(7) return 6
-                    SlotId(293) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(293),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(294), env)
-                            {
-                                // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . "+" Layout
-                                // Expr(7) return 6
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(294));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . "+" Layout
                     // Expr(7) return 6
-                    SlotId(294) => {
+                    SlotId(290) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(33),
                             input_index,
-                            SlotId(294),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(295), env)
-                            {
-                                // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" . Layout
-                                // Expr(7) return 6
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(295));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" . Layout
-                    // Expr(7) return 6
-                    SlotId(295) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(295),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(296), env)
-                            {
-                                // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout .
-                                // Expr(7) return 6
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(296));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout .
-                    // Expr(7) return 6
-                    SlotId(296) => {
-                        self.create_expr(result, gss_node_id, SlotId(297), env, 7);
+                    // Expr(7) return 6, and Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)]
+                    // Layout "-" Layout . Expr(7) return 6
+                    SlotId(292) | SlotId(301) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 7);
                     }
                     // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
-                    // Expr(7) . return 6
-                    SlotId(297) => {
-                        next = Some(SlotId(298));
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
-                    // Expr(7) return 6.
-                    SlotId(298) => {
+                    // Expr(7) return 6., and Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)]
+                    // Layout "-" Layout Expr(7) return 6.
+                    SlotId(294) | SlotId(303) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 6;
                         self.pop(
                             gss_node_id,
-                            SlotId(298),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
-                    }
-                    // Expr(p: i32) : . [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
-                    // Expr(7) return 6
-                    SlotId(299) => {
-                        if 6 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(300));
-                        }
-                    }
-                    // Expr(p: i32) : [6 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
-                    // Expr(7) return 6
-                    SlotId(300) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(301),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
-                    // Expr(7) return 6
-                    SlotId(301) => {
-                        next = Some(SlotId(302));
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] . Layout "-" Layout
-                    // Expr(7) return 6
-                    SlotId(302) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(302),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(303), env)
-                            {
-                                // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . "-" Layout
-                                // Expr(7) return 6
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(303));
-                            }
-                        }
                     }
                     // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout . "-" Layout
                     // Expr(7) return 6
-                    SlotId(303) => {
+                    SlotId(299) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(30),
                             input_index,
-                            SlotId(303),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(304), env)
-                            {
-                                // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" . Layout
-                                // Expr(7) return 6
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(304));
+                                next = Some(slot_id.next());
                             }
                         }
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" . Layout
-                    // Expr(7) return 6
-                    SlotId(304) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(304),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(305), env)
-                            {
-                                // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout .
-                                // Expr(7) return 6
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(305));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout .
-                    // Expr(7) return 6
-                    SlotId(305) => {
-                        self.create_expr(result, gss_node_id, SlotId(306), env, 7);
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
-                    // Expr(7) . return 6
-                    SlotId(306) => {
-                        next = Some(SlotId(307));
-                    }
-                    // Expr(p: i32) : [6 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
-                    // Expr(7) return 6.
-                    SlotId(307) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 6;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(307),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
-                    // Expr(6) return 5
-                    SlotId(308) => {
+                    // Expr(6) return 5, and 3 more slots
+                    SlotId(304) | SlotId(313) | SlotId(322) | SlotId(331) => {
                         if 5 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(309));
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
-                    // Expr(6) return 5
-                    SlotId(309) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(310),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
-                    // Expr(6) return 5
-                    SlotId(310) => {
-                        next = Some(SlotId(311));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout ">" Layout
-                    // Expr(6) return 5
-                    SlotId(311) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(311),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(312), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . ">" Layout
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(312));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . ">" Layout
                     // Expr(6) return 5
-                    SlotId(312) => {
+                    SlotId(308) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(34),
                             input_index,
-                            SlotId(312),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(313), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" . Layout
-                                // Expr(6) return 5
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(313));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" . Layout
-                    // Expr(6) return 5
-                    SlotId(313) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(313),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(314), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout .
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(314));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout .
-                    // Expr(6) return 5
-                    SlotId(314) => {
-                        self.create_expr(result, gss_node_id, SlotId(315), env, 6);
+                    // Expr(6) return 5, and 3 more slots
+                    SlotId(310) | SlotId(319) | SlotId(328) | SlotId(337) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 6);
                     }
                     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
-                    // Expr(6) . return 5
-                    SlotId(315) => {
-                        next = Some(SlotId(316));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
-                    // Expr(6) return 5.
-                    SlotId(316) => {
+                    // Expr(6) return 5., and 3 more slots
+                    SlotId(312) | SlotId(321) | SlotId(330) | SlotId(339) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 5;
                         self.pop(
                             gss_node_id,
-                            SlotId(316),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
-                    }
-                    // Expr(p: i32) : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
-                    // Expr(6) return 5
-                    SlotId(317) => {
-                        if 5 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(318));
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
-                    // Expr(6) return 5
-                    SlotId(318) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(319),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
-                    // Expr(6) return 5
-                    SlotId(319) => {
-                        next = Some(SlotId(320));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout ">=" Layout
-                    // Expr(6) return 5
-                    SlotId(320) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(320),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(321), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . ">=" Layout
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(321));
-                            }
-                        }
                     }
                     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . ">=" Layout
                     // Expr(6) return 5
-                    SlotId(321) => {
+                    SlotId(317) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(35),
                             input_index,
-                            SlotId(321),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(322), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" . Layout
-                                // Expr(6) return 5
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(322));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" . Layout
-                    // Expr(6) return 5
-                    SlotId(322) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(322),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(323), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout .
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(323));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout .
-                    // Expr(6) return 5
-                    SlotId(323) => {
-                        self.create_expr(result, gss_node_id, SlotId(324), env, 6);
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
-                    // Expr(6) . return 5
-                    SlotId(324) => {
-                        next = Some(SlotId(325));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
-                    // Expr(6) return 5.
-                    SlotId(325) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 5;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(325),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
-                    // Expr(p: i32) : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
-                    // Expr(6) return 5
-                    SlotId(326) => {
-                        if 5 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(327));
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
-                    // Expr(6) return 5
-                    SlotId(327) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(328),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
-                    // Expr(6) return 5
-                    SlotId(328) => {
-                        next = Some(SlotId(329));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout "<" Layout
-                    // Expr(6) return 5
-                    SlotId(329) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(329),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(330), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . "<" Layout
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(330));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . "<" Layout
                     // Expr(6) return 5
-                    SlotId(330) => {
+                    SlotId(326) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(7),
                             input_index,
-                            SlotId(330),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(331), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" . Layout
-                                // Expr(6) return 5
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(331));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" . Layout
-                    // Expr(6) return 5
-                    SlotId(331) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(331),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(332), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout .
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(332));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout .
-                    // Expr(6) return 5
-                    SlotId(332) => {
-                        self.create_expr(result, gss_node_id, SlotId(333), env, 6);
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
-                    // Expr(6) . return 5
-                    SlotId(333) => {
-                        next = Some(SlotId(334));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
-                    // Expr(6) return 5.
-                    SlotId(334) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 5;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(334),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
-                    }
-                    // Expr(p: i32) : . [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
-                    // Expr(6) return 5
-                    SlotId(335) => {
-                        if 5 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(336));
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
-                    // Expr(6) return 5
-                    SlotId(336) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(337),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
-                    // Expr(6) return 5
-                    SlotId(337) => {
-                        next = Some(SlotId(338));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] . Layout "<=" Layout
-                    // Expr(6) return 5
-                    SlotId(338) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(338),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(339), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . "<=" Layout
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(339));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout . "<=" Layout
                     // Expr(6) return 5
-                    SlotId(339) => {
+                    SlotId(335) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(36),
                             input_index,
-                            SlotId(339),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(340), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" . Layout
-                                // Expr(6) return 5
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(340));
+                                next = Some(slot_id.next());
                             }
                         }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" . Layout
-                    // Expr(6) return 5
-                    SlotId(340) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(340),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(341), env)
-                            {
-                                // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout .
-                                // Expr(6) return 5
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(341));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout .
-                    // Expr(6) return 5
-                    SlotId(341) => {
-                        self.create_expr(result, gss_node_id, SlotId(342), env, 6);
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
-                    // Expr(6) . return 5
-                    SlotId(342) => {
-                        next = Some(SlotId(343));
-                    }
-                    // Expr(p: i32) : [5 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
-                    // Expr(6) return 5.
-                    SlotId(343) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 5;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(343),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
-                    // Expr(5) return 4
-                    SlotId(344) => {
+                    // Expr(5) return 4, and Expr(p: i32) : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)]
+                    // Layout "!=" Layout Expr(5) return 4
+                    SlotId(340) | SlotId(349) => {
                         if 4 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(345));
-                        }
-                    }
-                    // Expr(p: i32) : [4 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
-                    // Expr(5) return 4
-                    SlotId(345) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(346),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
-                    // Expr(5) return 4
-                    SlotId(346) => {
-                        next = Some(SlotId(347));
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] . Layout "==" Layout
-                    // Expr(5) return 4
-                    SlotId(347) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(347),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(348), env)
-                            {
-                                // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . "==" Layout
-                                // Expr(5) return 4
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(348));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . "==" Layout
                     // Expr(5) return 4
-                    SlotId(348) => {
+                    SlotId(344) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(37),
                             input_index,
-                            SlotId(348),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(349), env)
-                            {
-                                // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" . Layout
-                                // Expr(5) return 4
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(349));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" . Layout
-                    // Expr(5) return 4
-                    SlotId(349) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(349),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(350), env)
-                            {
-                                // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout .
-                                // Expr(5) return 4
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(350));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout .
-                    // Expr(5) return 4
-                    SlotId(350) => {
-                        self.create_expr(result, gss_node_id, SlotId(351), env, 5);
+                    // Expr(5) return 4, and Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)]
+                    // Layout "!=" Layout . Expr(5) return 4
+                    SlotId(346) | SlotId(355) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 5);
                     }
                     // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
-                    // Expr(5) . return 4
-                    SlotId(351) => {
-                        next = Some(SlotId(352));
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
-                    // Expr(5) return 4.
-                    SlotId(352) => {
+                    // Expr(5) return 4., and Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)]
+                    // Layout "!=" Layout Expr(5) return 4.
+                    SlotId(348) | SlotId(357) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 4;
                         self.pop(
                             gss_node_id,
-                            SlotId(352),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
-                    }
-                    // Expr(p: i32) : . [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
-                    // Expr(5) return 4
-                    SlotId(353) => {
-                        if 4 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(354));
-                        }
-                    }
-                    // Expr(p: i32) : [4 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
-                    // Expr(5) return 4
-                    SlotId(354) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(355),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
-                    // Expr(5) return 4
-                    SlotId(355) => {
-                        next = Some(SlotId(356));
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] . Layout "!=" Layout
-                    // Expr(5) return 4
-                    SlotId(356) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(356),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(357), env)
-                            {
-                                // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . "!=" Layout
-                                // Expr(5) return 4
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(357));
-                            }
-                        }
                     }
                     // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout . "!=" Layout
                     // Expr(5) return 4
-                    SlotId(357) => {
+                    SlotId(353) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(38),
                             input_index,
-                            SlotId(357),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(358), env)
-                            {
-                                // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" . Layout
-                                // Expr(5) return 4
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(358));
+                                next = Some(slot_id.next());
                             }
                         }
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" . Layout
-                    // Expr(5) return 4
-                    SlotId(358) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(358),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(359), env)
-                            {
-                                // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout .
-                                // Expr(5) return 4
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(359));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout .
-                    // Expr(5) return 4
-                    SlotId(359) => {
-                        self.create_expr(result, gss_node_id, SlotId(360), env, 5);
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
-                    // Expr(5) . return 4
-                    SlotId(360) => {
-                        next = Some(SlotId(361));
-                    }
-                    // Expr(p: i32) : [4 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
-                    // Expr(5) return 4.
-                    SlotId(361) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        let return_value = 4;
-                        self.pop(
-                            gss_node_id,
-                            SlotId(361),
-                            result,
-                            Some(return_value),
-                            &FOLLOW_SET_EXPR,
-                        );
                     }
                     // Expr(p: i32) : . [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
                     // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-                    SlotId(362) => {
+                    SlotId(358) => {
                         if 3 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(363));
-                        }
-                    }
-                    // Expr(p: i32) : [3 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
-                    // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-                    SlotId(363) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(364),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [3 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
-                    // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-                    SlotId(364) => {
-                        next = Some(SlotId(365));
-                    }
-                    // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] . Layout [0-9 A-Z _ a-z]
-                    // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-                    SlotId(365) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(365),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(366), env)
-                            {
-                                // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout . [0-9 A-Z _ a-z]
-                                // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(366));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout . [0-9 A-Z _ a-z]
                     // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-                    SlotId(366) => {
+                    SlotId(362) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -4015,70 +1330,43 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(39),
                                 input_index,
-                                SlotId(366),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(367), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(367), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
                                     if let Some(new_node) = self.create_intermediate_node(
                                         result,
                                         right_child,
-                                        SlotId(367),
+                                        slot_id.next(),
                                         env,
                                     ) {
-                                        // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
-                                        // !<< "and" !>> [0-9 A-Z _ a-z] . Layout Expr(4) return 3
                                         input_index = j;
                                         result = Some(new_node);
-                                        next = Some(SlotId(367));
+                                        next = Some(slot_id.next());
                                     }
                                 }
                             }
                         }
                     }
                     // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
-                    // !<< "and" !>> [0-9 A-Z _ a-z] . Layout Expr(4) return 3
-                    SlotId(367) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(367),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(368), env)
-                            {
-                                // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
-                                // !<< "and" !>> [0-9 A-Z _ a-z] Layout . Expr(4) return 3
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(368));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
                     // !<< "and" !>> [0-9 A-Z _ a-z] Layout . Expr(4) return 3
-                    SlotId(368) => {
-                        self.create_expr(result, gss_node_id, SlotId(369), env, 4);
-                    }
-                    // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
-                    // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) . return 3
-                    SlotId(369) => {
-                        next = Some(SlotId(370));
+                    SlotId(364) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 4);
                     }
                     // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
                     // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3.
-                    SlotId(370) => {
+                    SlotId(366) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 3;
                         self.pop(
                             gss_node_id,
-                            SlotId(370),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
@@ -4086,50 +1374,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     }
                     // Expr(p: i32) : . [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
                     // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-                    SlotId(371) => {
+                    SlotId(367) => {
                         if 2 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(372));
-                        }
-                    }
-                    // Expr(p: i32) : [2 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
-                    // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-                    SlotId(372) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(373),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [2 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
-                    // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-                    SlotId(373) => {
-                        next = Some(SlotId(374));
-                    }
-                    // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] . Layout [0-9 A-Z _ a-z]
-                    // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-                    SlotId(374) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(374),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(375), env)
-                            {
-                                // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . [0-9 A-Z _ a-z]
-                                // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(375));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . [0-9 A-Z _ a-z]
                     // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-                    SlotId(375) => {
+                    SlotId(371) => {
                         if input_index == 0
                             || self
                                 .scanner
@@ -4139,70 +1391,43 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             if let Some((j, right_child)) = self.match_terminal(
                                 TerminalId(40),
                                 input_index,
-                                SlotId(375),
+                                slot_id,
                                 Some(gss_node_id),
                             ) {
                                 if let Some(failure) =
-                                    self.post_conditions(SlotId(376), input_index, j)
+                                    self.post_conditions(slot_id.next(), input_index, j)
                                 {
-                                    self.add_failure(j, SlotId(376), Some(gss_node_id), failure);
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
                                 } else {
                                     if let Some(new_node) = self.create_intermediate_node(
                                         result,
                                         right_child,
-                                        SlotId(376),
+                                        slot_id.next(),
                                         env,
                                     ) {
-                                        // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
-                                        // !<< "or" !>> [0-9 A-Z _ a-z] . Layout Expr(3) return 2
                                         input_index = j;
                                         result = Some(new_node);
-                                        next = Some(SlotId(376));
+                                        next = Some(slot_id.next());
                                     }
                                 }
                             }
                         }
                     }
                     // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
-                    // !<< "or" !>> [0-9 A-Z _ a-z] . Layout Expr(3) return 2
-                    SlotId(376) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(376),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(377), env)
-                            {
-                                // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
-                                // !<< "or" !>> [0-9 A-Z _ a-z] Layout . Expr(3) return 2
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(377));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
                     // !<< "or" !>> [0-9 A-Z _ a-z] Layout . Expr(3) return 2
-                    SlotId(377) => {
-                        self.create_expr(result, gss_node_id, SlotId(378), env, 3);
-                    }
-                    // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
-                    // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) . return 2
-                    SlotId(378) => {
-                        next = Some(SlotId(379));
+                    SlotId(373) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 3);
                     }
                     // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
                     // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2.
-                    SlotId(379) => {
+                    SlotId(375) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 2;
                         self.pop(
                             gss_node_id,
-                            SlotId(379),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
@@ -4210,1112 +1435,388 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     }
                     // Expr(p: i32) : . [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
                     // Expr(1) return 1
-                    SlotId(380) => {
+                    SlotId(376) => {
                         if 1 >= self.lookup(BINDING_P, env.unwrap()) {
-                            next = Some(SlotId(381));
-                        }
-                    }
-                    // Expr(p: i32) : [1 >= p] . l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
-                    // Expr(1) return 1
-                    SlotId(381) => {
-                        self.create_expr(
-                            result,
-                            gss_node_id,
-                            SlotId(382),
-                            env,
-                            self.lookup(BINDING_P, env.unwrap()),
-                        );
-                    }
-                    // Expr(p: i32) : [1 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
-                    // Expr(1) return 1
-                    SlotId(382) => {
-                        next = Some(SlotId(383));
-                    }
-                    // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] . Layout "=" Layout
-                    // Expr(1) return 1
-                    SlotId(383) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(383),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(384), env)
-                            {
-                                // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . "=" Layout
-                                // Expr(1) return 1
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(384));
-                            }
+                            next = Some(slot_id.next());
                         }
                     }
                     // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . "=" Layout
                     // Expr(1) return 1
-                    SlotId(384) => {
+                    SlotId(380) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(15),
                             input_index,
-                            SlotId(384),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(385), env)
-                            {
-                                // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" . Layout
-                                // Expr(1) return 1
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(385));
-                            }
-                        }
-                    }
-                    // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" . Layout
-                    // Expr(1) return 1
-                    SlotId(385) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(385),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(386), env)
-                            {
-                                // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout .
-                                // Expr(1) return 1
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(386));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
                     // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout .
                     // Expr(1) return 1
-                    SlotId(386) => {
-                        self.create_expr(result, gss_node_id, SlotId(387), env, 1);
-                    }
-                    // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
-                    // Expr(1) . return 1
-                    SlotId(387) => {
-                        next = Some(SlotId(388));
+                    SlotId(382) => {
+                        self.create_expr(result, gss_node_id, slot_id.next(), env, 1);
                     }
                     // Expr(p: i32) : [1 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
                     // Expr(1) return 1.
-                    SlotId(388) => {
+                    SlotId(384) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         let return_value = 1;
                         self.pop(
                             gss_node_id,
-                            SlotId(388),
+                            slot_id,
                             result,
                             Some(return_value),
                             &FOLLOW_SET_EXPR,
                         );
                     }
-                    // Plus_0 : . Plus_0 Layout Declaration
-                    SlotId(114) => {
+                    // Plus_0 : . Plus_0 Layout Declaration, and Star_0 : . Plus_0
+                    SlotId(114) | SlotId(120) => {
                         self.create(
                             NonterminalId(6),
                             &PREDICTION_PLUS_0,
                             result,
                             gss_node_id,
-                            SlotId(115),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_0 : Plus_0 . Layout Declaration
-                    SlotId(115) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(115),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(116), env)
-                            {
-                                // Plus_0 : Plus_0 Layout . Declaration
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(116));
-                            }
-                        }
-                    }
-                    // Plus_0 : Plus_0 Layout . Declaration
-                    SlotId(116) => {
+                    // Plus_0 : Plus_0 Layout . Declaration, and 2 more slots
+                    SlotId(116) | SlotId(118) | SlotId(180) => {
                         self.create(
                             NonterminalId(1),
                             &PREDICTION_DECLARATION,
                             result,
                             gss_node_id,
-                            SlotId(117),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_0 : Plus_0 Layout Declaration.
-                    SlotId(117) => {
+                    // Plus_0 : Plus_0 Layout Declaration., and Plus_0 : Declaration.
+                    SlotId(117) | SlotId(119) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(117), result, None, &FOLLOW_SET_PLUS_0);
-                    }
-                    // Plus_0 : . Declaration
-                    SlotId(118) => {
-                        self.create(
-                            NonterminalId(1),
-                            &PREDICTION_DECLARATION,
-                            result,
-                            gss_node_id,
-                            SlotId(119),
-                            env,
-                        );
-                    }
-                    // Plus_0 : Declaration.
-                    SlotId(119) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(119), result, None, &FOLLOW_SET_PLUS_0);
-                    }
-                    // Star_0 : . Plus_0
-                    SlotId(120) => {
-                        self.create(
-                            NonterminalId(6),
-                            &PREDICTION_PLUS_0,
-                            result,
-                            gss_node_id,
-                            SlotId(121),
-                            env,
-                        );
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_0);
                     }
                     // Star_0 : Plus_0.
                     SlotId(121) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(121), result, None, &FOLLOW_SET_STAR_0);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_0);
                     }
                     // Star_0 : .
                     SlotId(122) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(122), result, None, &FOLLOW_SET_STAR_0);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_0);
                     }
-                    // Opt_0 : . Group_0
-                    SlotId(127) => {
-                        if let Some((j, right_child)) = self.parse_group_0_ll1(input_index, None) {
-                            // Opt_0 : Group_0.
+                    // Opt_0 : . "<" Layout Id
+                    SlotId(123) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(7),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(128));
-                        } else {
-                            self.add_failure(
-                                input_index,
-                                SlotId(127),
-                                Some(gss_node_id),
-                                GLLFailureKind::UnexpectedToken(&FIRST_SET_GROUP_0),
-                            );
+                            next = Some(slot_id.next());
                         }
                     }
-                    // Opt_0 : Group_0.
-                    SlotId(128) => {
+                    // Opt_0 : "<" Layout Id.
+                    SlotId(126) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(128), result, None, &FOLLOW_SET_OPT_0);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_0);
                     }
                     // Opt_0 : .
-                    SlotId(129) => {
+                    SlotId(127) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(129), result, None, &FOLLOW_SET_OPT_0);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_0);
                     }
-                    // Plus_1 : . Plus_1 Layout Function
-                    SlotId(130) => {
+                    // Plus_1 : . Plus_1 Layout Function, and Star_1 : . Plus_1
+                    SlotId(128) | SlotId(134) => {
                         self.create(
-                            NonterminalId(10),
+                            NonterminalId(9),
                             &PREDICTION_PLUS_1,
                             result,
                             gss_node_id,
-                            SlotId(131),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_1 : Plus_1 . Layout Function
-                    SlotId(131) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(131),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(132), env)
-                            {
-                                // Plus_1 : Plus_1 Layout . Function
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(132));
-                            }
-                        }
-                    }
-                    // Plus_1 : Plus_1 Layout . Function
-                    SlotId(132) => {
-                        self.create(
-                            NonterminalId(2),
-                            &PREDICTION_FUNCTION,
-                            result,
-                            gss_node_id,
-                            SlotId(133),
-                            env,
-                        );
-                    }
-                    // Plus_1 : Plus_1 Layout Function.
-                    SlotId(133) => {
+                    // Plus_1 : Plus_1 Layout Function., and Plus_1 : Function.
+                    SlotId(131) | SlotId(133) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(133), result, None, &FOLLOW_SET_PLUS_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_1);
                     }
-                    // Plus_1 : . Function
-                    SlotId(134) => {
-                        self.create(
-                            NonterminalId(2),
-                            &PREDICTION_FUNCTION,
-                            result,
-                            gss_node_id,
-                            SlotId(135),
-                            env,
-                        );
-                    }
-                    // Plus_1 : Function.
+                    // Star_1 : Plus_1.
                     SlotId(135) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(135), result, None, &FOLLOW_SET_PLUS_1);
-                    }
-                    // Star_1 : . Plus_1
-                    SlotId(136) => {
-                        self.create(
-                            NonterminalId(10),
-                            &PREDICTION_PLUS_1,
-                            result,
-                            gss_node_id,
-                            SlotId(137),
-                            env,
-                        );
-                    }
-                    // Star_1 : Plus_1.
-                    SlotId(137) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(137), result, None, &FOLLOW_SET_STAR_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
                     }
                     // Star_1 : .
-                    SlotId(138) => {
+                    SlotId(136) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(138), result, None, &FOLLOW_SET_STAR_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_1);
                     }
-                    // Plus_2 : . Plus_2 Layout "," Layout Id
-                    SlotId(139) => {
+                    // Plus_2 : . Plus_2 Layout "," Layout Id, and Star_2 : . Plus_2
+                    SlotId(137) | SlotId(145) => {
                         self.create(
-                            NonterminalId(12),
+                            NonterminalId(11),
                             &PREDICTION_PLUS_2,
                             result,
                             gss_node_id,
-                            SlotId(140),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_2 : Plus_2 . Layout "," Layout Id
-                    SlotId(140) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(140),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(141), env)
-                            {
-                                // Plus_2 : Plus_2 Layout . "," Layout Id
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(141));
-                            }
-                        }
-                    }
-                    // Plus_2 : Plus_2 Layout . "," Layout Id
-                    SlotId(141) => {
+                    // Plus_2 : Plus_2 Layout . "," Layout Id, and Plus_3 : Plus_3 Layout . "," Layout Expr(0)
+                    SlotId(139) | SlotId(166) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(12),
                             input_index,
-                            SlotId(141),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(142), env)
-                            {
-                                // Plus_2 : Plus_2 Layout "," . Layout Id
+                            if let Some(new_node) = self.create_intermediate_node(
+                                result,
+                                right_child,
+                                slot_id.next(),
+                                env,
+                            ) {
                                 input_index = j;
                                 result = Some(new_node);
-                                next = Some(SlotId(142));
+                                next = Some(slot_id.next());
                             }
                         }
                     }
-                    // Plus_2 : Plus_2 Layout "," . Layout Id
-                    SlotId(142) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(142),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(143), env)
-                            {
-                                // Plus_2 : Plus_2 Layout "," Layout . Id
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(143));
-                            }
-                        }
-                    }
-                    // Plus_2 : Plus_2 Layout "," Layout . Id
-                    SlotId(143) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(0),
-                            input_index,
-                            SlotId(143),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(144), env)
-                            {
-                                // Plus_2 : Plus_2 Layout "," Layout Id.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(144));
-                            }
-                        }
-                    }
-                    // Plus_2 : Plus_2 Layout "," Layout Id.
-                    SlotId(144) => {
+                    // Plus_2 : Plus_2 Layout "," Layout Id., and Plus_2 : Id.
+                    SlotId(142) | SlotId(144) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(144), result, None, &FOLLOW_SET_PLUS_2);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_2);
                     }
-                    // Plus_2 : . Id
-                    SlotId(145) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(0),
-                            input_index,
-                            SlotId(145),
-                            Some(gss_node_id),
-                        ) {
-                            // Plus_2 : Id.
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(146));
-                        }
-                    }
-                    // Plus_2 : Id.
+                    // Star_2 : Plus_2.
                     SlotId(146) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(146), result, None, &FOLLOW_SET_PLUS_2);
-                    }
-                    // Star_2 : . Plus_2
-                    SlotId(147) => {
-                        self.create(
-                            NonterminalId(12),
-                            &PREDICTION_PLUS_2,
-                            result,
-                            gss_node_id,
-                            SlotId(148),
-                            env,
-                        );
-                    }
-                    // Star_2 : Plus_2.
-                    SlotId(148) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(148), result, None, &FOLLOW_SET_STAR_2);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_2);
                     }
                     // Star_2 : .
-                    SlotId(149) => {
+                    SlotId(147) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(149), result, None, &FOLLOW_SET_STAR_2);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_2);
                     }
-                    // Group_1 : . "=" Layout Expr(0)
-                    SlotId(150) => {
+                    // Opt_1 : . "=" Layout Expr(0)
+                    SlotId(148) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(15),
                             input_index,
-                            SlotId(150),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // Group_1 : "=" . Layout Expr(0)
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(151));
+                            next = Some(slot_id.next());
                         }
                     }
-                    // Group_1 : "=" . Layout Expr(0)
+                    // Opt_1 : "=" Layout Expr(0).
                     SlotId(151) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(151),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(152), env)
-                            {
-                                // Group_1 : "=" Layout . Expr(0)
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(152));
-                            }
-                        }
-                    }
-                    // Group_1 : "=" Layout . Expr(0)
-                    SlotId(152) => {
-                        self.create_expr(result, gss_node_id, SlotId(153), env, 0);
-                    }
-                    // Group_1 : "=" Layout Expr(0).
-                    SlotId(153) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(153), result, None, &FOLLOW_SET_GROUP_1);
-                    }
-                    // Opt_1 : . Group_1
-                    SlotId(154) => {
-                        self.create(
-                            NonterminalId(14),
-                            &PREDICTION_GROUP_1,
-                            result,
-                            gss_node_id,
-                            SlotId(155),
-                            env,
-                        );
-                    }
-                    // Opt_1 : Group_1.
-                    SlotId(155) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(155), result, None, &FOLLOW_SET_OPT_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_1);
                     }
                     // Opt_1 : .
-                    SlotId(156) => {
+                    SlotId(152) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(156), result, None, &FOLLOW_SET_OPT_1);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_1);
                     }
-                    // Alt_0 : . VarDecl
-                    SlotId(157) => {
-                        self.create(
-                            NonterminalId(3),
-                            &PREDICTION_VAR_DECL,
-                            result,
-                            gss_node_id,
-                            SlotId(158),
-                            env,
-                        );
-                    }
-                    // Alt_0 : VarDecl.
-                    SlotId(158) => {
+                    // Alt_0 : VarDecl., and 2 more slots
+                    SlotId(154) | SlotId(158) | SlotId(160) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(158), result, None, &FOLLOW_SET_ALT_0);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_ALT_0);
                     }
-                    // Alt_0 : . Expr(0) Layout ";"
+                    // Alt_0 : . ";"
                     SlotId(159) => {
-                        self.create_expr(result, gss_node_id, SlotId(160), env, 0);
-                    }
-                    // Alt_0 : Expr(0) . Layout ";"
-                    SlotId(160) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(160),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(161), env)
-                            {
-                                // Alt_0 : Expr(0) Layout . ";"
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(161));
-                            }
-                        }
-                    }
-                    // Alt_0 : Expr(0) Layout . ";"
-                    SlotId(161) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(16),
                             input_index,
-                            SlotId(161),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(162), env)
-                            {
-                                // Alt_0 : Expr(0) Layout ";".
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(162));
-                            }
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
                         }
                     }
-                    // Alt_0 : Expr(0) Layout ";".
+                    // Opt_2 : Expr(0).
                     SlotId(162) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(162), result, None, &FOLLOW_SET_ALT_0);
-                    }
-                    // Alt_0 : . ";"
-                    SlotId(163) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
-                            input_index,
-                            SlotId(163),
-                            Some(gss_node_id),
-                        ) {
-                            // Alt_0 : ";".
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(164));
-                        }
-                    }
-                    // Alt_0 : ";".
-                    SlotId(164) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(164), result, None, &FOLLOW_SET_ALT_0);
-                    }
-                    // Opt_2 : . Expr(0)
-                    SlotId(165) => {
-                        self.create_expr(result, gss_node_id, SlotId(166), env, 0);
-                    }
-                    // Opt_2 : Expr(0).
-                    SlotId(166) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(166), result, None, &FOLLOW_SET_OPT_2);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_2);
                     }
                     // Opt_2 : .
-                    SlotId(167) => {
+                    SlotId(163) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(167), result, None, &FOLLOW_SET_OPT_2);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_OPT_2);
                     }
-                    // Plus_3 : . Plus_3 Layout "," Layout Expr(0)
-                    SlotId(168) => {
+                    // Plus_3 : . Plus_3 Layout "," Layout Expr(0), and Star_3 : . Plus_3
+                    SlotId(164) | SlotId(172) => {
                         self.create(
-                            NonterminalId(18),
+                            NonterminalId(16),
                             &PREDICTION_PLUS_3,
                             result,
                             gss_node_id,
-                            SlotId(169),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // Plus_3 : Plus_3 . Layout "," Layout Expr(0)
-                    SlotId(169) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(169),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(170), env)
-                            {
-                                // Plus_3 : Plus_3 Layout . "," Layout Expr(0)
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(170));
-                            }
-                        }
+                    // Plus_3 : Plus_3 Layout "," Layout Expr(0)., and Plus_3 : Expr(0).
+                    SlotId(169) | SlotId(171) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_PLUS_3);
                     }
-                    // Plus_3 : Plus_3 Layout . "," Layout Expr(0)
-                    SlotId(170) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(12),
-                            input_index,
-                            SlotId(170),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(171), env)
-                            {
-                                // Plus_3 : Plus_3 Layout "," . Layout Expr(0)
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(171));
-                            }
-                        }
-                    }
-                    // Plus_3 : Plus_3 Layout "," . Layout Expr(0)
-                    SlotId(171) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(171),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(172), env)
-                            {
-                                // Plus_3 : Plus_3 Layout "," Layout . Expr(0)
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(172));
-                            }
-                        }
-                    }
-                    // Plus_3 : Plus_3 Layout "," Layout . Expr(0)
-                    SlotId(172) => {
-                        self.create_expr(result, gss_node_id, SlotId(173), env, 0);
-                    }
-                    // Plus_3 : Plus_3 Layout "," Layout Expr(0).
+                    // Star_3 : Plus_3.
                     SlotId(173) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(gss_node_id, SlotId(173), result, None, &FOLLOW_SET_PLUS_3);
-                    }
-                    // Plus_3 : . Expr(0)
-                    SlotId(174) => {
-                        self.create_expr(result, gss_node_id, SlotId(175), env, 0);
-                    }
-                    // Plus_3 : Expr(0).
-                    SlotId(175) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(175), result, None, &FOLLOW_SET_PLUS_3);
-                    }
-                    // Star_3 : . Plus_3
-                    SlotId(176) => {
-                        self.create(
-                            NonterminalId(18),
-                            &PREDICTION_PLUS_3,
-                            result,
-                            gss_node_id,
-                            SlotId(177),
-                            env,
-                        );
-                    }
-                    // Star_3 : Plus_3.
-                    SlotId(177) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(gss_node_id, SlotId(177), result, None, &FOLLOW_SET_STAR_3);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_3);
                     }
                     // Star_3 : .
-                    SlotId(178) => {
+                    SlotId(174) => {
                         let result = self.get_or_create_epsilon_node(input_index);
-                        self.pop(gss_node_id, SlotId(178), result, None, &FOLLOW_SET_STAR_3);
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_STAR_3);
                     }
-                    // StartProgram : . Layout start:Program Layout
-                    SlotId(179) => {
+                    // StartProgram : . Layout start:Program Layout, and 6 more slots
+                    SlotId(175) | SlotId(179) | SlotId(183) | SlotId(187) | SlotId(191)
+                    | SlotId(195) | SlotId(199) => {
                         if let Some((j, right_child)) = self.match_terminal(
                             TerminalId(5),
                             input_index,
-                            SlotId(179),
+                            slot_id,
                             Some(gss_node_id),
                         ) {
-                            // StartProgram : Layout . start:Program Layout
                             input_index = j;
                             result = Some(right_child);
-                            next = Some(SlotId(180));
+                            next = Some(slot_id.next());
                         }
                     }
                     // StartProgram : Layout . start:Program Layout
-                    SlotId(180) => {
+                    SlotId(176) => {
                         self.create(
                             NonterminalId(0),
                             &PREDICTION_PROGRAM,
                             result,
                             gss_node_id,
-                            SlotId(181),
+                            slot_id.next(),
                             env,
                         );
                     }
-                    // StartProgram : Layout start:Program . Layout
-                    SlotId(181) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(181),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(182), env)
-                            {
-                                // StartProgram : Layout start:Program Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(182));
-                            }
-                        }
-                    }
                     // StartProgram : Layout start:Program Layout.
+                    SlotId(178) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(
+                            gss_node_id,
+                            slot_id,
+                            result,
+                            None,
+                            &FOLLOW_SET_START_PROGRAM,
+                        );
+                    }
+                    // StartDeclaration : Layout start:Declaration Layout.
                     SlotId(182) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(
                             gss_node_id,
-                            SlotId(182),
+                            slot_id,
                             result,
                             None,
-                            &FOLLOW_SET_START_PROGRAM,
+                            &FOLLOW_SET_START_DECLARATION,
                         );
                     }
-                    // StartDeclaration : . Layout start:Declaration Layout
-                    SlotId(183) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(183),
-                            Some(gss_node_id),
-                        ) {
-                            // StartDeclaration : Layout . start:Declaration Layout
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(184));
-                        }
-                    }
-                    // StartDeclaration : Layout . start:Declaration Layout
-                    SlotId(184) => {
-                        self.create(
-                            NonterminalId(1),
-                            &PREDICTION_DECLARATION,
-                            result,
-                            gss_node_id,
-                            SlotId(185),
-                            env,
-                        );
-                    }
-                    // StartDeclaration : Layout start:Declaration . Layout
-                    SlotId(185) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(185),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(186), env)
-                            {
-                                // StartDeclaration : Layout start:Declaration Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(186));
-                            }
-                        }
-                    }
-                    // StartDeclaration : Layout start:Declaration Layout.
+                    // StartFunction : Layout start:Function Layout.
                     SlotId(186) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(
                             gss_node_id,
-                            SlotId(186),
+                            slot_id,
                             result,
                             None,
-                            &FOLLOW_SET_START_DECLARATION,
+                            &FOLLOW_SET_START_FUNCTION,
                         );
                     }
-                    // StartFunction : . Layout start:Function Layout
-                    SlotId(187) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(187),
-                            Some(gss_node_id),
-                        ) {
-                            // StartFunction : Layout . start:Function Layout
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(188));
-                        }
-                    }
-                    // StartFunction : Layout . start:Function Layout
-                    SlotId(188) => {
-                        self.create(
-                            NonterminalId(2),
-                            &PREDICTION_FUNCTION,
-                            result,
-                            gss_node_id,
-                            SlotId(189),
-                            env,
-                        );
-                    }
-                    // StartFunction : Layout start:Function . Layout
-                    SlotId(189) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(189),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(190), env)
-                            {
-                                // StartFunction : Layout start:Function Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(190));
-                            }
-                        }
-                    }
-                    // StartFunction : Layout start:Function Layout.
+                    // StartVarDecl : Layout start:VarDecl Layout.
                     SlotId(190) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(
                             gss_node_id,
-                            SlotId(190),
+                            slot_id,
                             result,
                             None,
-                            &FOLLOW_SET_START_FUNCTION,
+                            &FOLLOW_SET_START_VAR_DECL,
                         );
                     }
-                    // StartVarDecl : . Layout start:VarDecl Layout
-                    SlotId(191) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(191),
-                            Some(gss_node_id),
-                        ) {
-                            // StartVarDecl : Layout . start:VarDecl Layout
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(192));
-                        }
-                    }
-                    // StartVarDecl : Layout . start:VarDecl Layout
-                    SlotId(192) => {
-                        self.create(
-                            NonterminalId(3),
-                            &PREDICTION_VAR_DECL,
-                            result,
-                            gss_node_id,
-                            SlotId(193),
-                            env,
-                        );
-                    }
-                    // StartVarDecl : Layout start:VarDecl . Layout
-                    SlotId(193) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(193),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(194), env)
-                            {
-                                // StartVarDecl : Layout start:VarDecl Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(194));
-                            }
-                        }
-                    }
-                    // StartVarDecl : Layout start:VarDecl Layout.
+                    // StartStatement : Layout start:Statement Layout.
                     SlotId(194) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
                         self.pop(
                             gss_node_id,
-                            SlotId(194),
-                            result,
-                            None,
-                            &FOLLOW_SET_START_VAR_DECL,
-                        );
-                    }
-                    // StartStatement : . Layout start:Statement Layout
-                    SlotId(195) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(195),
-                            Some(gss_node_id),
-                        ) {
-                            // StartStatement : Layout . start:Statement Layout
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(196));
-                        }
-                    }
-                    // StartStatement : Layout . start:Statement Layout
-                    SlotId(196) => {
-                        self.create(
-                            NonterminalId(4),
-                            &PREDICTION_STATEMENT,
-                            result,
-                            gss_node_id,
-                            SlotId(197),
-                            env,
-                        );
-                    }
-                    // StartStatement : Layout start:Statement . Layout
-                    SlotId(197) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(197),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(198), env)
-                            {
-                                // StartStatement : Layout start:Statement Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(198));
-                            }
-                        }
-                    }
-                    // StartStatement : Layout start:Statement Layout.
-                    SlotId(198) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(198),
+                            slot_id,
                             result,
                             None,
                             &FOLLOW_SET_START_STATEMENT,
                         );
                     }
-                    // StartBlock : . Layout start:Block Layout
-                    SlotId(199) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(199),
-                            Some(gss_node_id),
-                        ) {
-                            // StartBlock : Layout . start:Block Layout
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(200));
-                        }
-                    }
-                    // StartBlock : Layout . start:Block Layout
-                    SlotId(200) => {
-                        self.create(
-                            NonterminalId(5),
-                            &PREDICTION_BLOCK,
-                            result,
-                            gss_node_id,
-                            SlotId(201),
-                            env,
-                        );
-                    }
-                    // StartBlock : Layout start:Block . Layout
-                    SlotId(201) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(201),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(202), env)
-                            {
-                                // StartBlock : Layout start:Block Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(202));
-                            }
-                        }
-                    }
                     // StartBlock : Layout start:Block Layout.
+                    SlotId(198) => {
+                        let Some(result) = result else {
+                            unreachable!("result cannot be None here.")
+                        };
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_BLOCK);
+                    }
+                    // StartExpr : Layout start:Expr(0) Layout.
                     SlotId(202) => {
                         let Some(result) = result else {
                             unreachable!("result cannot be None here.")
                         };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(202),
-                            result,
-                            None,
-                            &FOLLOW_SET_START_BLOCK,
-                        );
-                    }
-                    // StartExpr : . Layout start:Expr(0) Layout
-                    SlotId(203) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(203),
-                            Some(gss_node_id),
-                        ) {
-                            // StartExpr : Layout . start:Expr(0) Layout
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(SlotId(204));
-                        }
-                    }
-                    // StartExpr : Layout . start:Expr(0) Layout
-                    SlotId(204) => {
-                        self.create_expr(result, gss_node_id, SlotId(205), env, 0);
-                    }
-                    // StartExpr : Layout start:Expr(0) . Layout
-                    SlotId(205) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
-                            input_index,
-                            SlotId(205),
-                            Some(gss_node_id),
-                        ) {
-                            if let Some(new_node) =
-                                self.create_intermediate_node(result, right_child, SlotId(206), env)
-                            {
-                                // StartExpr : Layout start:Expr(0) Layout.
-                                input_index = j;
-                                result = Some(new_node);
-                                next = Some(SlotId(206));
-                            }
-                        }
-                    }
-                    // StartExpr : Layout start:Expr(0) Layout.
-                    SlotId(206) => {
-                        let Some(result) = result else {
-                            unreachable!("result cannot be None here.")
-                        };
-                        self.pop(
-                            gss_node_id,
-                            SlotId(206),
-                            result,
-                            None,
-                            &FOLLOW_SET_START_EXPR,
-                        );
+                        self.pop(gss_node_id, slot_id, result, None, &FOLLOW_SET_START_EXPR);
                     }
                     _ => {
                         panic!("Unknown grammar slot id: {slot_id}");
@@ -5325,8 +1826,13 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
         }
     }
     fn get_gss_node(&self, nonterminal_id: NonterminalId, input_index: u32) -> Option<GssNodeId> {
-        self.gss_nodes_index
-            .get(&self.gss_nodes, nonterminal_id, input_index)
+        self.gss_nodes_index.get(
+            &self.gss_nodes,
+            GSSNodeKey {
+                nonterminal_id,
+                input_index,
+            },
+        )
     }
     fn add_gss_node(
         &mut self,
@@ -5334,8 +1840,12 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
         input_index: u32,
         gss_node_id: GssNodeId,
     ) {
+        let key = GSSNodeKey {
+            nonterminal_id,
+            input_index,
+        };
         self.gss_nodes_index
-            .insert(&self.gss_nodes, nonterminal_id, input_index, gss_node_id);
+            .insert(&self.gss_nodes, key, gss_node_id);
     }
     fn new_gss_node(&mut self, nonterminal_id: NonterminalId, input_index: u32) -> GssNodeId {
         record!(self, GSSNodeCreated, nonterminal_id, input_index);
@@ -5392,12 +1902,13 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             terminal_node.terminal_id,
             terminal_node.span
         );
-        let terminal_id = terminal_node.terminal_id;
-        let span = terminal_node.span;
+        let key = TerminalNodeKey {
+            terminal_id: terminal_node.terminal_id,
+            span: terminal_node.span,
+        };
         let terminal_node_id = self.sppf_nodes.push(SPPFNode::Terminal(terminal_node));
-        let arena = self.vec_arena;
         self.terminal_nodes_index
-            .insert(terminal_id.index(), span, terminal_node_id, arena);
+            .insert(&self.sppf_nodes, key, terminal_node_id);
         terminal_node_id
     }
     fn add_nonterminal_node(&mut self, nonterminal_node: NonterminalNode) -> SPPFNodeId {
@@ -5415,7 +1926,6 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
     fn add_intermediate_node(
         &mut self,
         intermediate_node: IntermediateNode,
-        env: Option<EnvId>,
         add_to_index: bool,
     ) -> SPPFNodeId {
         record!(
@@ -5426,25 +1936,17 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             intermediate_node.child.0,
             intermediate_node.child.1
         );
-        let slot_idx = intermediate_node.slot_id.index();
-        let span = intermediate_node.span;
+        let key = IntermediateNodeKey {
+            slot_id: intermediate_node.slot_id,
+            span: intermediate_node.span,
+            env: intermediate_node.env,
+        };
         let intermediate_node_id = self
             .sppf_nodes
             .push(SPPFNode::Intermediate(intermediate_node));
         if add_to_index {
-            let arena = self.vec_arena;
-            if slot_idx < 207 {
-                self.intermediate_nodes_index
-                    .insert(slot_idx, span, intermediate_node_id, arena);
-            } else {
-                let idx = slot_idx - 207;
-                self.dd_intermediate_nodes_index.insert(
-                    idx,
-                    (span, env),
-                    intermediate_node_id,
-                    arena,
-                );
-            }
+            self.intermediate_nodes_index
+                .insert(&self.sppf_nodes, key, intermediate_node_id);
         }
         intermediate_node_id
     }
@@ -5502,6 +2004,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             })
             .count()
     }
+    #[inline]
     fn lookup_intermediate_node(
         &self,
         slot_id: SlotId,
@@ -5509,14 +2012,9 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
         right_extent: u32,
         env: Option<EnvId>,
     ) -> Option<SPPFNodeId> {
-        let slot_idx = slot_id.index();
         let span = Span::new(left_extent, right_extent);
-        if slot_idx < 207 {
-            self.intermediate_nodes_index.get(slot_idx, &span)
-        } else {
-            let idx = slot_idx - 207;
-            self.dd_intermediate_nodes_index.get(idx, &(span, env))
-        }
+        self.intermediate_nodes_index
+            .get(&self.sppf_nodes, IntermediateNodeKey { slot_id, span, env })
     }
     fn lookup_terminal_node(
         &self,
@@ -5524,8 +2022,9 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
         left_extent: u32,
         right_extent: u32,
     ) -> Option<SPPFNodeId> {
+        let span = Span::new(left_extent, right_extent);
         self.terminal_nodes_index
-            .get(terminal_id.index(), &Span::new(left_extent, right_extent))
+            .get(&self.sppf_nodes, TerminalNodeKey { terminal_id, span })
     }
     fn gss_nodes<'p>(&'p self) -> impl Iterator<Item = (GssNodeId, &'p GSSNode<'arena>)>
     where
@@ -5533,6 +2032,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
     {
         self.gss_nodes.iter()
     }
+    #[inline]
     fn add_intermediate_node_child(
         &mut self,
         node: SPPFNodeId,
@@ -5588,7 +2088,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
     }
     fn start_env(&mut self, start: NonterminalId) -> Option<EnvId> {
         match start {
-            NonterminalId(27) => {
+            NonterminalId(25) => {
                 let arena = self.vec_arena;
                 let (env_id, env) = self.new_env();
                 env.bind(BINDING_P, 0, arena);
@@ -5609,7 +2109,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
         gss_node_id: GssNodeId,
     ) {
         match nonterminal_id {
-            NonterminalId(27) => self.add_gss_node_expr(input_index, 0, gss_node_id),
+            NonterminalId(25) => self.add_gss_node_expr(input_index, 0, gss_node_id),
             _ => self.add_gss_node(nonterminal_id, input_index, gss_node_id),
         }
     }
@@ -5655,15 +2155,14 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
         for env in self.envs() {
             stats.record("Env::bindings: Bindings", env.bindings.len());
         }
-        for len in self.intermediate_nodes_index.map_lens() {
-            stats.record("Parser::intermediate_nodes_index: InlineMap", len);
-        }
-        for len in self.dd_intermediate_nodes_index.map_lens() {
-            stats.record("Parser::dd_intermediate_nodes_index: InlineMap", len);
-        }
-        for len in self.terminal_nodes_index.map_lens() {
-            stats.record("Parser::terminal_nodes_index: InlineMap", len);
-        }
+        stats.record(
+            "Parser::intermediate_nodes_index",
+            self.intermediate_nodes_index.len(),
+        );
+        stats.record(
+            "Parser::terminal_nodes_index",
+            self.terminal_nodes_index.len(),
+        );
         stats.record("Parser::gss_nodes_index", self.gss_nodes_index.len());
         stats.record(
             "Parser::gss_nodes_index_expr",
@@ -5814,7 +2313,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(228) => {
+            SlotId(224) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT2_POS0, right_extent)
@@ -5826,7 +2325,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(231) => {
+            SlotId(227) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT3_POS0, right_extent)
@@ -5838,7 +2337,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(234) => {
+            SlotId(230) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT4_POS0, right_extent)
@@ -5850,7 +2349,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(237) => {
+            SlotId(233) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT5_POS0, right_extent)
@@ -5862,7 +2361,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(256) => {
+            SlotId(252) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT10_POS0, right_extent)
@@ -5874,7 +2373,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(367) => {
+            SlotId(363) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT23_POS4, right_extent)
@@ -5886,7 +2385,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     None
                 }
             }
-            SlotId(376) => {
+            SlotId(372) => {
                 if self
                     .scanner
                     .match_any(&FOLLOW_RESTRICTION_EXPR_ALT24_POS4, right_extent)
@@ -5955,7 +2454,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             SlotId(111) => Some((true, &RETURN_SLOT_LOOKAHEAD_BLOCK_ALT0_POS3)),
             // Expr(p: i32) : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout
             // Star_3 Layout ")" return 0
-            SlotId(209) => {
+            SlotId(205) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 9)) {
                     return false;
@@ -5964,10 +2463,10 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
             // . Layout ")" return 0
-            SlotId(214) => Some((true, &RETURN_SLOT_LOOKAHEAD_EXPR_ALT0_POS7)),
+            SlotId(210) => Some((true, &RETURN_SLOT_LOOKAHEAD_EXPR_ALT0_POS7)),
             // Expr(p: i32) : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id
             // return 0
-            SlotId(220) => {
+            SlotId(216) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 9)) {
                     return false;
@@ -5975,10 +2474,10 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                 Some((true, &RETURN_SLOT_LOOKAHEAD_EXPR_ALT1_POS2))
             }
             // Expr(p: i32) : "(" Layout Expr(0) . Layout ")" return 0
-            SlotId(251) => Some((true, &RETURN_SLOT_LOOKAHEAD_EXPR_ALT9_POS3)),
+            SlotId(247) => Some((true, &RETURN_SLOT_LOOKAHEAD_EXPR_ALT9_POS3)),
             // Expr(p: i32) : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
             // Expr(8) return 7
-            SlotId(274) => {
+            SlotId(270) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 7)) {
                     return false;
@@ -5987,7 +2486,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
             // Expr(8) return 7
-            SlotId(283) => {
+            SlotId(279) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 7)) {
                     return false;
@@ -5996,7 +2495,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
             // Expr(7) return 6
-            SlotId(292) => {
+            SlotId(288) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 6)) {
                     return false;
@@ -6005,7 +2504,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
             // Expr(7) return 6
-            SlotId(301) => {
+            SlotId(297) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 6)) {
                     return false;
@@ -6014,7 +2513,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
             // Expr(6) return 5
-            SlotId(310) => {
+            SlotId(306) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 5)) {
                     return false;
@@ -6023,7 +2522,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
             // Expr(6) return 5
-            SlotId(319) => {
+            SlotId(315) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 5)) {
                     return false;
@@ -6032,7 +2531,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
             // Expr(6) return 5
-            SlotId(328) => {
+            SlotId(324) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 5)) {
                     return false;
@@ -6041,7 +2540,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
             // Expr(6) return 5
-            SlotId(337) => {
+            SlotId(333) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 5)) {
                     return false;
@@ -6050,7 +2549,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
             // Expr(5) return 4
-            SlotId(346) => {
+            SlotId(342) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 4)) {
                     return false;
@@ -6059,7 +2558,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
             // Expr(5) return 4
-            SlotId(355) => {
+            SlotId(351) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 4)) {
                     return false;
@@ -6068,7 +2567,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [3 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
             // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3
-            SlotId(364) => {
+            SlotId(360) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 3)) {
                     return false;
@@ -6077,7 +2576,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [2 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
             // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2
-            SlotId(373) => {
+            SlotId(369) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 2)) {
                     return false;
@@ -6086,7 +2585,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             }
             // Expr(p: i32) : [1 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
             // Expr(1) return 1
-            SlotId(382) => {
+            SlotId(378) => {
                 let value = return_value.expect("a bound call returns a value");
                 if !((value == 0) || (value >= 2)) {
                     return false;
@@ -6096,13 +2595,13 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             // Plus_0 : Plus_0 . Layout Declaration
             SlotId(115) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_0_ALT0_POS1)),
             // Plus_1 : Plus_1 . Layout Function
-            SlotId(131) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_1_ALT0_POS1)),
+            SlotId(129) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_1_ALT0_POS1)),
             // Plus_2 : Plus_2 . Layout "," Layout Id
-            SlotId(140) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1)),
+            SlotId(138) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1)),
             // Alt_0 : Expr(0) . Layout ";"
-            SlotId(160) => Some((true, &RETURN_SLOT_LOOKAHEAD_ALT_0_ALT1_POS1)),
+            SlotId(156) => Some((true, &RETURN_SLOT_LOOKAHEAD_ALT_0_ALT1_POS1)),
             // Plus_3 : Plus_3 . Layout "," Layout Expr(0)
-            SlotId(169) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1)),
+            SlotId(165) => Some((true, &RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1)),
             _ => None,
         };
         if let Some(failure) = self.post_conditions(return_slot, left_extent, right_extent) {
@@ -6174,7 +2673,7 @@ pub struct LoxParser<'i, 'arena> {
     // The start nonterminal's GSS node at input position 0, set by `run`.
     start_gss_node_id: Option<GssNodeId>,
     // GSS-node index for the nonterminals without parameters.
-    gss_nodes_index: GSSIndex<'arena>,
+    gss_nodes_index: GSSNodeIndex<'arena>,
     // GSS index for nonterminal Expr
     gss_nodes_index_expr: ArenaMap<'arena, (u32, i32), GssNodeId>,
     sppf_nodes: ArenaIdVec<'arena, SPPFNodeId, SPPFNode>,
@@ -6184,29 +2683,25 @@ pub struct LoxParser<'i, 'arena> {
     descriptors_peak: usize,
     #[cfg(feature = "instrument")]
     ll1_call_log: Vec<(NonterminalId, u32)>,
-    // Per-slot Span-keyed intermediate-node index, for slots in non-parameterized nonterminals.
-    intermediate_nodes_index: LazyInlineMaps<'arena, Span, SPPFNodeId>,
-    // Per-slot (Span, env)-keyed intermediate-node index, for slots in parameterized
-    // nonterminals; env separates calls made with different parameter values.
-    dd_intermediate_nodes_index: LazyInlineMaps<'arena, (Span, Option<EnvId>), SPPFNodeId>,
-    terminal_nodes_index: LazyInlineMaps<'arena, Span, SPPFNodeId>,
+    intermediate_nodes_index: IntermediateNodeIndex<'arena>,
+    terminal_nodes_index: TerminalNodeIndex<'arena>,
     // Epsilon nodes keyed by input position; `None` until the node at that position is created.
     epsilon_nodes: ArenaVec<'arena, Option<SPPFNodeId>>,
     // An intermediate node keeps its first child inline. Children of intermediate nodes are
     // pairs: (left_child, right_child). Extra children, when there is ambiguity, are stored here
     // as (parent node, (left child, right child)).
-    intermediate_nodes_children: ArenaVec<'arena, (SPPFNodeId, (SPPFNodeId, SPPFNodeId))>,
+    intermediate_nodes_children: ChunkedArenaVec<'arena, (SPPFNodeId, (SPPFNodeId, SPPFNodeId))>,
     // intermediate_nodes_children grouped by parent node, built lazily for tree construction.
     intermediate_nodes_children_map: OnceCell<FxHashMap<SPPFNodeId, Vec<(SPPFNodeId, SPPFNodeId)>>>,
     // Extra children of ambiguous nonterminal nodes, the counterpart to
     // intermediate_nodes_children: each entry is (parent node, (child, return slot)), a single
     // child plus its return slot rather than a pair.
-    nonterminal_nodes_children: ArenaVec<'arena, (SPPFNodeId, (SPPFNodeId, SlotId))>,
+    nonterminal_nodes_children: ChunkedArenaVec<'arena, (SPPFNodeId, (SPPFNodeId, SlotId))>,
     // nonterminal_nodes_children grouped by parent node, built lazily like
     // intermediate_nodes_children_map.
     nonterminal_nodes_children_map: OnceCell<FxHashMap<SPPFNodeId, Vec<(SPPFNodeId, SlotId)>>>,
     envs: ArenaIdVec<'arena, EnvId, Env<'arena>>,
-    failures: ArenaVec<'arena, GLLFailure>,
+    failures: ChunkedArenaVec<'arena, GLLFailure>,
     // The input index of the failures in `failures`, the farthest input index at which a failure
     // is recorded, or 0 before the first failure.
     failures_index: u32,
@@ -6227,7 +2722,7 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
         Self {
             vec_arena,
             scanner: LoxScanner::new(input, vec_arena),
-            gss_nodes_index: GSSIndex::new(input.len() as usize, vec_arena),
+            gss_nodes_index: GSSNodeIndex::new(input.len() as usize, vec_arena),
             gss_nodes_index_expr: vec_arena
                 .map_with_capacity(input.len() as usize / DD_GSS_INDEX_CAPACITY_DIVISOR),
             descriptors: vec_arena.vec_with_capacity(
@@ -6238,9 +2733,8 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
             start_gss_node_id: None,
             sppf_nodes: vec_arena
                 .id_vec_with_capacity(input.len() as usize * SPPF_CAPACITY_MULTIPLIER),
-            intermediate_nodes_index: LazyInlineMaps::new(207, vec_arena),
-            dd_intermediate_nodes_index: LazyInlineMaps::new(182, vec_arena),
-            terminal_nodes_index: LazyInlineMaps::new(44, vec_arena),
+            intermediate_nodes_index: IntermediateNodeIndex::new(input.len() as usize, vec_arena),
+            terminal_nodes_index: TerminalNodeIndex::new(input.len() as usize, vec_arena),
             epsilon_nodes: {
                 let mut v = vec_arena.vec_with_capacity(input.len() as usize + 1);
                 v.resize(input.len() as usize + 1, None);
@@ -6252,12 +2746,12 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
             descriptors_peak: 0,
             #[cfg(feature = "instrument")]
             ll1_call_log: vec![],
-            intermediate_nodes_children: vec_arena.vec(),
+            intermediate_nodes_children: ChunkedArenaVec::new(vec_arena),
             intermediate_nodes_children_map: OnceCell::new(),
-            nonterminal_nodes_children: vec_arena.vec(),
+            nonterminal_nodes_children: ChunkedArenaVec::new(vec_arena),
             nonterminal_nodes_children_map: OnceCell::new(),
             envs: vec_arena.id_vec_with_capacity(input.len() as usize * ENVS_CAPACITY_MULTIPLIER),
-            failures: vec_arena.vec(),
+            failures: ChunkedArenaVec::new(vec_arena),
             failures_index: 0,
             suppress_failures: false,
             #[cfg(feature = "debug-trace")]
@@ -6279,58 +2773,60 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
     pub fn parse_program(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartProgram<'_>>, ParseError> {
-        Ok(self
-            .parse(START_PROGRAM, tree_arena)?
-            .map(ParseTree::unwrap_start_program))
+    ) -> Result<ParseSuccess<parse_tree::StartProgram<'_>>, ParseError> {
+        self.parse_start(START_PROGRAM, tree_arena, ParseTree::unwrap_program)
     }
     pub fn parse_declaration(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartDeclaration<'_>>, ParseError> {
-        Ok(self
-            .parse(START_DECLARATION, tree_arena)?
-            .map(ParseTree::unwrap_start_declaration))
+    ) -> Result<ParseSuccess<parse_tree::StartDeclaration<'_>>, ParseError> {
+        self.parse_start(START_DECLARATION, tree_arena, ParseTree::unwrap_declaration)
     }
     pub fn parse_function(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartFunction<'_>>, ParseError> {
-        Ok(self
-            .parse(START_FUNCTION, tree_arena)?
-            .map(ParseTree::unwrap_start_function))
+    ) -> Result<ParseSuccess<parse_tree::StartFunction<'_>>, ParseError> {
+        self.parse_start(START_FUNCTION, tree_arena, ParseTree::unwrap_function)
     }
     pub fn parse_var_decl(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartVarDecl<'_>>, ParseError> {
-        Ok(self
-            .parse(START_VAR_DECL, tree_arena)?
-            .map(ParseTree::unwrap_start_var_decl))
+    ) -> Result<ParseSuccess<parse_tree::StartVarDecl<'_>>, ParseError> {
+        self.parse_start(START_VAR_DECL, tree_arena, ParseTree::unwrap_var_decl)
     }
     pub fn parse_statement(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartStatement<'_>>, ParseError> {
-        Ok(self
-            .parse(START_STATEMENT, tree_arena)?
-            .map(ParseTree::unwrap_start_statement))
+    ) -> Result<ParseSuccess<parse_tree::StartStatement<'_>>, ParseError> {
+        self.parse_start(START_STATEMENT, tree_arena, ParseTree::unwrap_statement)
     }
     pub fn parse_block(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartBlock<'_>>, ParseError> {
-        Ok(self
-            .parse(START_BLOCK, tree_arena)?
-            .map(ParseTree::unwrap_start_block))
+    ) -> Result<ParseSuccess<parse_tree::StartBlock<'_>>, ParseError> {
+        self.parse_start(START_BLOCK, tree_arena, ParseTree::unwrap_block)
     }
     pub fn parse_expr(
         self,
         tree_arena: &Arena,
-    ) -> Result<ParseSuccess<&parse_tree::StartExpr<'_>>, ParseError> {
-        Ok(self
-            .parse(START_EXPR, tree_arena)?
-            .map(ParseTree::unwrap_start_expr))
+    ) -> Result<ParseSuccess<parse_tree::StartExpr<'_>>, ParseError> {
+        self.parse_start(START_EXPR, tree_arena, ParseTree::unwrap_expr)
+    }
+    fn parse_start<'a, T>(
+        self,
+        start: NonterminalId,
+        tree_arena: &'a Arena,
+        node: fn(ParseTree<'a>) -> T,
+    ) -> Result<ParseSuccess<parse_tree::Start<T, parse_tree::Token>>, ParseError> {
+        Ok(self.parse(start, tree_arena)?.map(|tree| {
+            let root = tree.unwrap_start();
+            parse_tree::Start {
+                before: root.before.unwrap().unwrap_token(),
+                node: node(root.node),
+                after: root.after.unwrap().unwrap_token(),
+                span: root.span,
+            }
+        }))
     }
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
@@ -6349,7 +2845,7 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
         };
         // If there is already a GSS node for this call, add an edge.
         if let Some(existing_gss_node_id) = self.get_gss_node_expr(i, p) {
-            record!(self, GSSNodeFound, NonterminalId(27), i);
+            record!(self, GSSNodeFound, NonterminalId(25), i);
             self.add_edge_to_existing_gss_node(
                 existing_gss_node_id,
                 gss_node_id,
@@ -6361,14 +2857,14 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
         }
         let alternatives = self.predict(&PREDICTION_EXPR, i);
         if !alternatives.is_empty() {
-            record!(self, GSSNodeNotFound, NonterminalId(27), i);
-            let new_gss_node_id = self.new_gss_node(NonterminalId(27), i);
+            record!(self, GSSNodeNotFound, NonterminalId(25), i);
+            let new_gss_node_id = self.new_gss_node(NonterminalId(25), i);
             self.add_gss_edge(new_gss_node_id, gss_node_id, sppf_node_id, return_slot, env);
             let arena = self.vec_arena;
             let (env_id, env) = self.new_env();
             env.bind(BINDING_P, p, arena);
             self.add_first_descriptors(
-                NonterminalId(27),
+                NonterminalId(25),
                 i,
                 new_gss_node_id,
                 Some(env_id),
@@ -6386,87 +2882,6 @@ impl<'i, 'arena> LoxParser<'i, 'arena> {
                 Some(gss_node_id),
                 GLLFailureKind::NoViableAlternative(&PREDICTION_EXPR),
             );
-        }
-    }
-    #[inline(never)]
-    fn parse_group_0_ll1(
-        &mut self,
-        i: u32,
-        failure_context: Option<SlotId>,
-    ) -> Option<(u32, SPPFNodeId)> {
-        #[cfg(feature = "instrument")]
-        self.ll1_call_log.push((NonterminalId(8), i));
-        let result = self.parse_group_0_ll1_body(i);
-        if result.is_none() {
-            if let Some(slot_id) = failure_context {
-                self.add_failure(
-                    i,
-                    slot_id,
-                    None,
-                    GLLFailureKind::UnexpectedToken(&FIRST_SET_GROUP_0),
-                );
-            }
-        }
-        result
-    }
-    #[inline(always)]
-    fn parse_group_0_ll1_body(&mut self, i: u32) -> Option<(u32, SPPFNodeId)> {
-        let matched = self.scanner.longest_match(&FIRST_SET_GROUP_0, i)?;
-        match matched {
-            TerminalId(7) => {
-                let mut j = i;
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(7), start, SlotId(124), None)?;
-                    j = end;
-                    node
-                };
-                let left_extent = i;
-                let mut current = right_child;
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(5), start, SlotId(125), None)?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(125),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                let right_child = {
-                    let start = j;
-                    let (end, node) =
-                        self.match_terminal(TerminalId(0), start, SlotId(126), None)?;
-                    j = end;
-                    node
-                };
-                current = self.create_intermediate_node_ll1(
-                    SlotId(126),
-                    left_extent,
-                    j,
-                    current,
-                    right_child,
-                );
-                Some((
-                    j,
-                    self.add_nonterminal_node(NonterminalNode {
-                        nonterminal_id: NonterminalId(8),
-                        return_slot: SlotId(126),
-                        span: Span {
-                            left_extent,
-                            right_extent: j,
-                        },
-                        child: current,
-                        ambiguous: false,
-                    }),
-                ))
-            }
-            _ => unreachable!("LL(1) dispatch covers every terminal in FIRST_SET"),
         }
     }
     fn get_gss_node_expr(&self, input_index: u32, p: i32) -> Option<GssNodeId> {
