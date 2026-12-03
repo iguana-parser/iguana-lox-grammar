@@ -93,11 +93,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(6),
+                                TerminalId(5),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -136,7 +136,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     | SlotId(167) | SlotId(177) | SlotId(181) | SlotId(185) | SlotId(189)
                     | SlotId(193) | SlotId(197) | SlotId(201) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
+                            TerminalId(4),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -191,7 +191,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Layout . "{" Layout Star_1 Layout "}"
                     SlotId(8) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(8),
+                            TerminalId(7),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -224,7 +224,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Layout "{" Layout Star_1 Layout . "}", and Block : "{" Layout Star_0 Layout . "}"
                     SlotId(12) | SlotId(112) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(9),
+                            TerminalId(8),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -254,11 +254,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(10),
+                                TerminalId(9),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -327,7 +327,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     SlotId(24) | SlotId(46) | SlotId(62) | SlotId(72) | SlotId(98)
                     | SlotId(207) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
+                            TerminalId(10),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -359,7 +359,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     SlotId(28) | SlotId(56) | SlotId(66) | SlotId(76) | SlotId(102)
                     | SlotId(211) | SlotId(248) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(13),
+                            TerminalId(12),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -400,11 +400,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(14),
+                                TerminalId(13),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -438,7 +438,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     SlotId(38) | SlotId(42) | SlotId(52) | SlotId(88) | SlotId(94)
                     | SlotId(157) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
+                            TerminalId(15),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -482,11 +482,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(17),
+                                TerminalId(16),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -528,18 +528,18 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         );
                     }
                     // Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-                    // Layout ")" Layout Statement !>>> Else, and Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9
-                    // A-Z _ a-z] Layout "(" Layout Expr(0) Layout ")" Layout Statement Layout [0-9 A-Z _ a-z]
-                    // !<< "else" !>> [0-9 A-Z _ a-z] Layout Statement
+                    // Layout ")" Layout Statement !>>> "else"_kw_restriction, and Statement : . [0-9 A-Z _ a-z]
+                    // !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout ")" Layout Statement Layout
+                    // [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout Statement
                     SlotId(60) | SlotId(70) => {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(18),
+                                TerminalId(17),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -563,11 +563,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(19),
+                                TerminalId(18),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -596,11 +596,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(20),
+                                TerminalId(19),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -622,11 +622,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(21),
+                                TerminalId(20),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -649,11 +649,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(22),
+                                TerminalId(21),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -673,7 +673,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Block : . "{" Layout Star_0 Layout "}"
                     SlotId(108) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(8),
+                            TerminalId(7),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -758,7 +758,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Layout Id return 0
                     SlotId(218) | SlotId(253) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(23),
+                            TerminalId(22),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -780,11 +780,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(24),
+                                TerminalId(23),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -806,11 +806,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(25),
+                                TerminalId(24),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -832,11 +832,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(26),
+                                TerminalId(25),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -858,7 +858,73 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
+                                .is_none()
+                        {
+                            if let Some((j, right_child)) = self.match_terminal(
+                                TerminalId(26),
+                                input_index,
+                                slot_id,
+                                Some(gss_node_id),
+                            ) {
+                                if let Some(failure) =
+                                    self.post_conditions(slot_id.next(), input_index, j)
+                                {
+                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
+                                } else {
+                                    input_index = j;
+                                    result = Some(right_child);
+                                    next = Some(slot_id.next());
+                                }
+                            }
+                        }
+                    }
+                    // Expr(p: i32) : . Number return 0
+                    SlotId(235) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(2),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Expr(p: i32) : . String return 0
+                    SlotId(238) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(3),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Expr(p: i32) : . "(" Layout Expr(0) Layout ")" return 0
+                    SlotId(244) => {
+                        if let Some((j, right_child)) = self.match_terminal(
+                            TerminalId(10),
+                            input_index,
+                            slot_id,
+                            Some(gss_node_id),
+                        ) {
+                            input_index = j;
+                            result = Some(right_child);
+                            next = Some(slot_id.next());
+                        }
+                    }
+                    // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id
+                    // return 0
+                    SlotId(251) => {
+                        if input_index == 0
+                            || self
+                                .scanner
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
@@ -879,76 +945,10 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                             }
                         }
                     }
-                    // Expr(p: i32) : . Number return 0
-                    SlotId(235) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(3),
-                            input_index,
-                            slot_id,
-                            Some(gss_node_id),
-                        ) {
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(slot_id.next());
-                        }
-                    }
-                    // Expr(p: i32) : . String return 0
-                    SlotId(238) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(4),
-                            input_index,
-                            slot_id,
-                            Some(gss_node_id),
-                        ) {
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(slot_id.next());
-                        }
-                    }
-                    // Expr(p: i32) : . "(" Layout Expr(0) Layout ")" return 0
-                    SlotId(244) => {
-                        if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(11),
-                            input_index,
-                            slot_id,
-                            Some(gss_node_id),
-                        ) {
-                            input_index = j;
-                            result = Some(right_child);
-                            next = Some(slot_id.next());
-                        }
-                    }
-                    // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id
-                    // return 0
-                    SlotId(251) => {
-                        if input_index == 0
-                            || self
-                                .scanner
-                                .match_token(TerminalId(41), input_index - 1)
-                                .is_none()
-                        {
-                            if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(28),
-                                input_index,
-                                slot_id,
-                                Some(gss_node_id),
-                            ) {
-                                if let Some(failure) =
-                                    self.post_conditions(slot_id.next(), input_index, j)
-                                {
-                                    self.add_failure(j, slot_id.next(), Some(gss_node_id), failure);
-                                } else {
-                                    input_index = j;
-                                    result = Some(right_child);
-                                    next = Some(slot_id.next());
-                                }
-                            }
-                        }
-                    }
                     // Expr(p: i32) : . "!" Layout Expr(8) return 8
                     SlotId(258) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(29),
+                            TerminalId(28),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -980,7 +980,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(p: i32) : . "-" Layout Expr(8) return 8
                     SlotId(263) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(30),
+                            TerminalId(29),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1002,7 +1002,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(8) return 7
                     SlotId(272) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(31),
+                            TerminalId(30),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1039,7 +1039,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(8) return 7
                     SlotId(281) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(32),
+                            TerminalId(31),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1068,7 +1068,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(7) return 6
                     SlotId(290) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(33),
+                            TerminalId(32),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1111,7 +1111,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(7) return 6
                     SlotId(299) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(30),
+                            TerminalId(29),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1139,7 +1139,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(6) return 5
                     SlotId(308) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(34),
+                            TerminalId(33),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1180,7 +1180,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(6) return 5
                     SlotId(317) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(35),
+                            TerminalId(34),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1201,7 +1201,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(6) return 5
                     SlotId(326) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(7),
+                            TerminalId(6),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1222,7 +1222,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(6) return 5
                     SlotId(335) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(36),
+                            TerminalId(35),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1251,7 +1251,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(5) return 4
                     SlotId(344) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(37),
+                            TerminalId(36),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1294,7 +1294,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(5) return 4
                     SlotId(353) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(38),
+                            TerminalId(37),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1324,11 +1324,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(39),
+                                TerminalId(38),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -1385,11 +1385,11 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                         if input_index == 0
                             || self
                                 .scanner
-                                .match_token(TerminalId(41), input_index - 1)
+                                .match_token(TerminalId(40), input_index - 1)
                                 .is_none()
                         {
                             if let Some((j, right_child)) = self.match_terminal(
-                                TerminalId(40),
+                                TerminalId(39),
                                 input_index,
                                 slot_id,
                                 Some(gss_node_id),
@@ -1444,7 +1444,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Expr(1) return 1
                     SlotId(380) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(15),
+                            TerminalId(14),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1525,7 +1525,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Opt_0 : . "<" Layout Id
                     SlotId(123) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(7),
+                            TerminalId(6),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1591,7 +1591,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Plus_2 : Plus_2 Layout . "," Layout Id, and Plus_3 : Plus_3 Layout . "," Layout Expr(0)
                     SlotId(139) | SlotId(166) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(12),
+                            TerminalId(11),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1630,7 +1630,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Opt_1 : . "=" Layout Expr(0)
                     SlotId(148) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(15),
+                            TerminalId(14),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1662,7 +1662,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     // Alt_0 : . ";"
                     SlotId(159) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(16),
+                            TerminalId(15),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -1718,7 +1718,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                     SlotId(175) | SlotId(179) | SlotId(183) | SlotId(187) | SlotId(191)
                     | SlotId(195) | SlotId(199) => {
                         if let Some((j, right_child)) = self.match_terminal(
-                            TerminalId(5),
+                            TerminalId(4),
                             input_index,
                             slot_id,
                             Some(gss_node_id),
@@ -2242,7 +2242,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
                 }
             }
             SlotId(69) => {
-                if (self.scanner.match_token(TerminalId(5), right_extent)).is_some_and(|end| {
+                if (self.scanner.match_token(TerminalId(4), right_extent)).is_some_and(|end| {
                     self.scanner
                         .match_any(&LAYOUT_AWARE_FOLLOW_RESTRICTION_STATEMENT_ALT2_POS8, end)
                 }) {
@@ -2433,7 +2433,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             // Opt_2 Layout ";" Layout Opt_2 . Layout ")" Layout Statement
             SlotId(55) => Some((true, &RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT1_POS11)),
             // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
-            // Layout ")" Layout Statement !>>> Else
+            // Layout ")" Layout Statement !>>> "else"_kw_restriction
             SlotId(65) => Some((true, &RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT2_POS5)),
             // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
             // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
@@ -2612,7 +2612,7 @@ impl<'i, 'arena> Parser<'i, 'arena> for LoxParser<'i, 'arena> {
             return true;
         };
         let start = if skips_layout {
-            let layout = self.scanner.match_token(TerminalId(5), right_extent);
+            let layout = self.scanner.match_token(TerminalId(4), right_extent);
             let Some(end) = layout else {
                 return true;
             };

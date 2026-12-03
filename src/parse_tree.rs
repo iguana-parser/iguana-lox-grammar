@@ -15,85 +15,85 @@ pub enum TokenKind {
     T0,
     // Keyword
     T1,
-    // Else
-    T2,
     // Number
-    T3,
+    T2,
     // String
-    T4,
+    T3,
     // Layout
-    T5,
+    T4,
     // "class"
-    T6,
+    T5,
     // "<"
-    T7,
+    T6,
     // "{"
-    T8,
+    T7,
     // "}"
-    T9,
+    T8,
     // "fun"
-    T10,
+    T9,
     // "("
-    T11,
+    T10,
     // ","
-    T12,
+    T11,
     // ")"
-    T13,
+    T12,
     // "var"
-    T14,
+    T13,
     // "="
-    T15,
+    T14,
     // ";"
-    T16,
+    T15,
     // "for"
-    T17,
+    T16,
     // "if"
-    T18,
+    T17,
     // "else"
-    T19,
+    T18,
     // "print"
-    T20,
+    T19,
     // "return"
-    T21,
+    T20,
     // "while"
-    T22,
+    T21,
     // "."
-    T23,
+    T22,
     // "true"
-    T24,
+    T23,
     // "false"
-    T25,
+    T24,
     // "nil"
-    T26,
+    T25,
     // "this"
-    T27,
+    T26,
     // "super"
-    T28,
+    T27,
     // "!"
-    T29,
+    T28,
     // "-"
-    T30,
+    T29,
     // "*"
-    T31,
+    T30,
     // "/"
-    T32,
+    T31,
     // "+"
-    T33,
+    T32,
     // ">"
-    T34,
+    T33,
     // ">="
-    T35,
+    T34,
     // "<="
-    T36,
+    T35,
     // "=="
-    T37,
+    T36,
     // "!="
-    T38,
+    T37,
     // "and"
-    T39,
+    T38,
     // "or"
-    T40,
+    T39,
     // [0-9 A-Z _ a-z]
+    T40,
+    // "else"
     T41,
 }
 impl TokenKind {
@@ -101,46 +101,46 @@ impl TokenKind {
         match self {
             TokenKind::T0 => "Id",
             TokenKind::T1 => "Keyword",
-            TokenKind::T2 => "Else",
-            TokenKind::T3 => "Number",
-            TokenKind::T4 => "String",
-            TokenKind::T5 => "Layout",
-            TokenKind::T6 => "\"class\"",
-            TokenKind::T7 => "\"<\"",
-            TokenKind::T8 => "\"{\"",
-            TokenKind::T9 => "\"}\"",
-            TokenKind::T10 => "\"fun\"",
-            TokenKind::T11 => "\"(\"",
-            TokenKind::T12 => "\",\"",
-            TokenKind::T13 => "\")\"",
-            TokenKind::T14 => "\"var\"",
-            TokenKind::T15 => "\"=\"",
-            TokenKind::T16 => "\";\"",
-            TokenKind::T17 => "\"for\"",
-            TokenKind::T18 => "\"if\"",
-            TokenKind::T19 => "\"else\"",
-            TokenKind::T20 => "\"print\"",
-            TokenKind::T21 => "\"return\"",
-            TokenKind::T22 => "\"while\"",
-            TokenKind::T23 => "\".\"",
-            TokenKind::T24 => "\"true\"",
-            TokenKind::T25 => "\"false\"",
-            TokenKind::T26 => "\"nil\"",
-            TokenKind::T27 => "\"this\"",
-            TokenKind::T28 => "\"super\"",
-            TokenKind::T29 => "\"!\"",
-            TokenKind::T30 => "\"-\"",
-            TokenKind::T31 => "\"*\"",
-            TokenKind::T32 => "\"/\"",
-            TokenKind::T33 => "\"+\"",
-            TokenKind::T34 => "\">\"",
-            TokenKind::T35 => "\">=\"",
-            TokenKind::T36 => "\"<=\"",
-            TokenKind::T37 => "\"==\"",
-            TokenKind::T38 => "\"!=\"",
-            TokenKind::T39 => "\"and\"",
-            TokenKind::T40 => "\"or\"",
-            TokenKind::T41 => "[0-9 A-Z _ a-z]",
+            TokenKind::T2 => "Number",
+            TokenKind::T3 => "String",
+            TokenKind::T4 => "Layout",
+            TokenKind::T5 => "\"class\"",
+            TokenKind::T6 => "\"<\"",
+            TokenKind::T7 => "\"{\"",
+            TokenKind::T8 => "\"}\"",
+            TokenKind::T9 => "\"fun\"",
+            TokenKind::T10 => "\"(\"",
+            TokenKind::T11 => "\",\"",
+            TokenKind::T12 => "\")\"",
+            TokenKind::T13 => "\"var\"",
+            TokenKind::T14 => "\"=\"",
+            TokenKind::T15 => "\";\"",
+            TokenKind::T16 => "\"for\"",
+            TokenKind::T17 => "\"if\"",
+            TokenKind::T18 => "\"else\"",
+            TokenKind::T19 => "\"print\"",
+            TokenKind::T20 => "\"return\"",
+            TokenKind::T21 => "\"while\"",
+            TokenKind::T22 => "\".\"",
+            TokenKind::T23 => "\"true\"",
+            TokenKind::T24 => "\"false\"",
+            TokenKind::T25 => "\"nil\"",
+            TokenKind::T26 => "\"this\"",
+            TokenKind::T27 => "\"super\"",
+            TokenKind::T28 => "\"!\"",
+            TokenKind::T29 => "\"-\"",
+            TokenKind::T30 => "\"*\"",
+            TokenKind::T31 => "\"/\"",
+            TokenKind::T32 => "\"+\"",
+            TokenKind::T33 => "\">\"",
+            TokenKind::T34 => "\">=\"",
+            TokenKind::T35 => "\"<=\"",
+            TokenKind::T36 => "\"==\"",
+            TokenKind::T37 => "\"!=\"",
+            TokenKind::T38 => "\"and\"",
+            TokenKind::T39 => "\"or\"",
+            TokenKind::T40 => "[0-9 A-Z _ a-z]",
+            TokenKind::T41 => "\"else\"",
         }
     }
 }
@@ -2406,85 +2406,85 @@ fn token_kind(terminal_id: ids::TerminalId) -> TokenKind {
         ids::TerminalId(0) => TokenKind::T0,
         // Keyword
         ids::TerminalId(1) => TokenKind::T1,
-        // Else
-        ids::TerminalId(2) => TokenKind::T2,
         // Number
-        ids::TerminalId(3) => TokenKind::T3,
+        ids::TerminalId(2) => TokenKind::T2,
         // String
-        ids::TerminalId(4) => TokenKind::T4,
+        ids::TerminalId(3) => TokenKind::T3,
         // Layout
-        ids::TerminalId(5) => TokenKind::T5,
+        ids::TerminalId(4) => TokenKind::T4,
         // "class"
-        ids::TerminalId(6) => TokenKind::T6,
+        ids::TerminalId(5) => TokenKind::T5,
         // "<"
-        ids::TerminalId(7) => TokenKind::T7,
+        ids::TerminalId(6) => TokenKind::T6,
         // "{"
-        ids::TerminalId(8) => TokenKind::T8,
+        ids::TerminalId(7) => TokenKind::T7,
         // "}"
-        ids::TerminalId(9) => TokenKind::T9,
+        ids::TerminalId(8) => TokenKind::T8,
         // "fun"
-        ids::TerminalId(10) => TokenKind::T10,
+        ids::TerminalId(9) => TokenKind::T9,
         // "("
-        ids::TerminalId(11) => TokenKind::T11,
+        ids::TerminalId(10) => TokenKind::T10,
         // ","
-        ids::TerminalId(12) => TokenKind::T12,
+        ids::TerminalId(11) => TokenKind::T11,
         // ")"
-        ids::TerminalId(13) => TokenKind::T13,
+        ids::TerminalId(12) => TokenKind::T12,
         // "var"
-        ids::TerminalId(14) => TokenKind::T14,
+        ids::TerminalId(13) => TokenKind::T13,
         // "="
-        ids::TerminalId(15) => TokenKind::T15,
+        ids::TerminalId(14) => TokenKind::T14,
         // ";"
-        ids::TerminalId(16) => TokenKind::T16,
+        ids::TerminalId(15) => TokenKind::T15,
         // "for"
-        ids::TerminalId(17) => TokenKind::T17,
+        ids::TerminalId(16) => TokenKind::T16,
         // "if"
-        ids::TerminalId(18) => TokenKind::T18,
+        ids::TerminalId(17) => TokenKind::T17,
         // "else"
-        ids::TerminalId(19) => TokenKind::T19,
+        ids::TerminalId(18) => TokenKind::T18,
         // "print"
-        ids::TerminalId(20) => TokenKind::T20,
+        ids::TerminalId(19) => TokenKind::T19,
         // "return"
-        ids::TerminalId(21) => TokenKind::T21,
+        ids::TerminalId(20) => TokenKind::T20,
         // "while"
-        ids::TerminalId(22) => TokenKind::T22,
+        ids::TerminalId(21) => TokenKind::T21,
         // "."
-        ids::TerminalId(23) => TokenKind::T23,
+        ids::TerminalId(22) => TokenKind::T22,
         // "true"
-        ids::TerminalId(24) => TokenKind::T24,
+        ids::TerminalId(23) => TokenKind::T23,
         // "false"
-        ids::TerminalId(25) => TokenKind::T25,
+        ids::TerminalId(24) => TokenKind::T24,
         // "nil"
-        ids::TerminalId(26) => TokenKind::T26,
+        ids::TerminalId(25) => TokenKind::T25,
         // "this"
-        ids::TerminalId(27) => TokenKind::T27,
+        ids::TerminalId(26) => TokenKind::T26,
         // "super"
-        ids::TerminalId(28) => TokenKind::T28,
+        ids::TerminalId(27) => TokenKind::T27,
         // "!"
-        ids::TerminalId(29) => TokenKind::T29,
+        ids::TerminalId(28) => TokenKind::T28,
         // "-"
-        ids::TerminalId(30) => TokenKind::T30,
+        ids::TerminalId(29) => TokenKind::T29,
         // "*"
-        ids::TerminalId(31) => TokenKind::T31,
+        ids::TerminalId(30) => TokenKind::T30,
         // "/"
-        ids::TerminalId(32) => TokenKind::T32,
+        ids::TerminalId(31) => TokenKind::T31,
         // "+"
-        ids::TerminalId(33) => TokenKind::T33,
+        ids::TerminalId(32) => TokenKind::T32,
         // ">"
-        ids::TerminalId(34) => TokenKind::T34,
+        ids::TerminalId(33) => TokenKind::T33,
         // ">="
-        ids::TerminalId(35) => TokenKind::T35,
+        ids::TerminalId(34) => TokenKind::T34,
         // "<="
-        ids::TerminalId(36) => TokenKind::T36,
+        ids::TerminalId(35) => TokenKind::T35,
         // "=="
-        ids::TerminalId(37) => TokenKind::T37,
+        ids::TerminalId(36) => TokenKind::T36,
         // "!="
-        ids::TerminalId(38) => TokenKind::T38,
+        ids::TerminalId(37) => TokenKind::T37,
         // "and"
-        ids::TerminalId(39) => TokenKind::T39,
+        ids::TerminalId(38) => TokenKind::T38,
         // "or"
-        ids::TerminalId(40) => TokenKind::T40,
+        ids::TerminalId(39) => TokenKind::T39,
         // [0-9 A-Z _ a-z]
+        ids::TerminalId(40) => TokenKind::T40,
+        // "else"
         ids::TerminalId(41) => TokenKind::T41,
         _ => unreachable!("Unknown TerminalId: {:?}", terminal_id),
     }

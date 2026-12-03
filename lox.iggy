@@ -20,7 +20,7 @@ Statement
   = Expr ";"
   | "for" "(" (VarDecl | Expr ";" | ";") Expr? ";" Expr?
       ")" Statement
-  | "if" "(" Expr ")" Statement !>>> Else
+  | "if" "(" Expr ")" Statement !>>> "else"
   | "if" "(" Expr ")" Statement "else" Statement
   | "print" Expr ";"
   | "return" Expr? ";"
@@ -65,9 +65,6 @@ Keyword
   = "and" | "class" | "else" | "false" | "for" | "fun"
   | "if" | "nil" | "or" | "print" | "return" | "super"
   | "this" | "true" | "var" | "while"
-
-@Regex
-Else = "else"
 
 @Regex
 Number = [0-9]+ ([.] [0-9]+)?

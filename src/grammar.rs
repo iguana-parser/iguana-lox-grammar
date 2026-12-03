@@ -43,7 +43,7 @@ impl Grammar for LoxGrammar {
     const SLOTS: &'static [Slot] = &data::SLOTS;
     const FIRST_SLOTS: &'static [&'static [SlotId]] = &data::FIRST_SLOTS;
     const LAYOUT_NAME: Option<&'static str> = Some("Layout");
-    const LAYOUT_TERMINALS: &'static [TerminalId] = &[TerminalId(5)];
+    const LAYOUT_TERMINALS: &'static [TerminalId] = &[TerminalId(4)];
     const SINGLE_TERMINAL_SETS: &'static [TerminalSet] = &data::SINGLE_TERMINAL_SETS;
     const TERMINAL_FIRST_CHARS: &'static [CharSet<'static>] = &data::TERMINAL_FIRST_CHARS;
     fn nonterminal_id(name: &str) -> Option<NonterminalId> {
@@ -127,7 +127,6 @@ pub mod data {
     pub(super) static TERMINALS: [Terminal; 44] = [
         Terminal::new("Id", false, true),
         Terminal::new("Keyword", false, false),
-        Terminal::new("Else", false, false),
         Terminal::new("Number", false, true),
         Terminal::new("String", false, true),
         Terminal::new("Layout", false, true),
@@ -167,26 +166,27 @@ pub mod data {
         Terminal::new("\"and\"", true, true),
         Terminal::new("\"or\"", true, true),
         Terminal::new("[0-9 A-Z _ a-z]", false, false),
+        Terminal::new("\"else\"", false, false),
         Terminal::new("Epsilon", false, false),
         Terminal::new("EOF", false, false),
     ];
     pub(super) static SLOTS: [Slot; 385] = [
         Slot::new(&ALT_0, 0, SlotKind::Nonterminal(NonterminalId(7))),
         Slot::new(&ALT_0, 1, SlotKind::End),
-        Slot::new(&ALT_1, 0, SlotKind::Terminal(TerminalId(6))),
-        Slot::new(&ALT_1, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_1, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_1, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_1, 2, SlotKind::Terminal(TerminalId(0))),
-        Slot::new(&ALT_1, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_1, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_1, 4, SlotKind::Nonterminal(NonterminalId(8))),
-        Slot::new(&ALT_1, 5, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_1, 6, SlotKind::Terminal(TerminalId(8))),
-        Slot::new(&ALT_1, 7, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_1, 5, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_1, 6, SlotKind::Terminal(TerminalId(7))),
+        Slot::new(&ALT_1, 7, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_1, 8, SlotKind::Nonterminal(NonterminalId(10))),
-        Slot::new(&ALT_1, 9, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_1, 10, SlotKind::Terminal(TerminalId(9))),
+        Slot::new(&ALT_1, 9, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_1, 10, SlotKind::Terminal(TerminalId(8))),
         Slot::new(&ALT_1, 11, SlotKind::End),
-        Slot::new(&ALT_2, 0, SlotKind::Terminal(TerminalId(10))),
-        Slot::new(&ALT_2, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_2, 0, SlotKind::Terminal(TerminalId(9))),
+        Slot::new(&ALT_2, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_2, 2, SlotKind::Nonterminal(NonterminalId(2))),
         Slot::new(&ALT_2, 3, SlotKind::End),
         Slot::new(&ALT_3, 0, SlotKind::Nonterminal(NonterminalId(3))),
@@ -194,99 +194,99 @@ pub mod data {
         Slot::new(&ALT_4, 0, SlotKind::Nonterminal(NonterminalId(4))),
         Slot::new(&ALT_4, 1, SlotKind::End),
         Slot::new(&ALT_5, 0, SlotKind::Terminal(TerminalId(0))),
-        Slot::new(&ALT_5, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_5, 2, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_5, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_5, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_5, 2, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_5, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_5, 4, SlotKind::Nonterminal(NonterminalId(12))),
-        Slot::new(&ALT_5, 5, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_5, 6, SlotKind::Terminal(TerminalId(13))),
-        Slot::new(&ALT_5, 7, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_5, 5, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_5, 6, SlotKind::Terminal(TerminalId(12))),
+        Slot::new(&ALT_5, 7, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_5, 8, SlotKind::Nonterminal(NonterminalId(5))),
         Slot::new(&ALT_5, 9, SlotKind::End),
-        Slot::new(&ALT_6, 0, SlotKind::Terminal(TerminalId(14))),
-        Slot::new(&ALT_6, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_6, 0, SlotKind::Terminal(TerminalId(13))),
+        Slot::new(&ALT_6, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_6, 2, SlotKind::Terminal(TerminalId(0))),
-        Slot::new(&ALT_6, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_6, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_6, 4, SlotKind::Nonterminal(NonterminalId(13))),
-        Slot::new(&ALT_6, 5, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_6, 6, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_6, 5, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_6, 6, SlotKind::Terminal(TerminalId(15))),
         Slot::new(&ALT_6, 7, SlotKind::End),
         Slot::new(&ALT_7, 0, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_7, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_7, 2, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_7, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_7, 2, SlotKind::Terminal(TerminalId(15))),
         Slot::new(&ALT_7, 3, SlotKind::End),
-        Slot::new(&ALT_8, 0, SlotKind::Terminal(TerminalId(17))),
-        Slot::new(&ALT_8, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_8, 2, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_8, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_8, 0, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_8, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_8, 2, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_8, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_8, 4, SlotKind::Nonterminal(NonterminalId(14))),
-        Slot::new(&ALT_8, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_8, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_8, 6, SlotKind::Nonterminal(NonterminalId(15))),
-        Slot::new(&ALT_8, 7, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_8, 8, SlotKind::Terminal(TerminalId(16))),
-        Slot::new(&ALT_8, 9, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_8, 7, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_8, 8, SlotKind::Terminal(TerminalId(15))),
+        Slot::new(&ALT_8, 9, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_8, 10, SlotKind::Nonterminal(NonterminalId(15))),
-        Slot::new(&ALT_8, 11, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_8, 12, SlotKind::Terminal(TerminalId(13))),
-        Slot::new(&ALT_8, 13, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_8, 11, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_8, 12, SlotKind::Terminal(TerminalId(12))),
+        Slot::new(&ALT_8, 13, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_8, 14, SlotKind::Nonterminal(NonterminalId(4))),
         Slot::new(&ALT_8, 15, SlotKind::End),
-        Slot::new(&ALT_9, 0, SlotKind::Terminal(TerminalId(18))),
-        Slot::new(&ALT_9, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_9, 2, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_9, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_9, 0, SlotKind::Terminal(TerminalId(17))),
+        Slot::new(&ALT_9, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_9, 2, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_9, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_9, 4, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_9, 5, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_9, 6, SlotKind::Terminal(TerminalId(13))),
-        Slot::new(&ALT_9, 7, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_9, 5, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_9, 6, SlotKind::Terminal(TerminalId(12))),
+        Slot::new(&ALT_9, 7, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_9, 8, SlotKind::Nonterminal(NonterminalId(4))),
         Slot::new(&ALT_9, 9, SlotKind::End),
-        Slot::new(&ALT_10, 0, SlotKind::Terminal(TerminalId(18))),
-        Slot::new(&ALT_10, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_10, 2, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_10, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_10, 0, SlotKind::Terminal(TerminalId(17))),
+        Slot::new(&ALT_10, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_10, 2, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_10, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_10, 4, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_10, 5, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_10, 6, SlotKind::Terminal(TerminalId(13))),
-        Slot::new(&ALT_10, 7, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_10, 5, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_10, 6, SlotKind::Terminal(TerminalId(12))),
+        Slot::new(&ALT_10, 7, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_10, 8, SlotKind::Nonterminal(NonterminalId(4))),
-        Slot::new(&ALT_10, 9, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_10, 10, SlotKind::Terminal(TerminalId(19))),
-        Slot::new(&ALT_10, 11, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_10, 9, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_10, 10, SlotKind::Terminal(TerminalId(18))),
+        Slot::new(&ALT_10, 11, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_10, 12, SlotKind::Nonterminal(NonterminalId(4))),
         Slot::new(&ALT_10, 13, SlotKind::End),
-        Slot::new(&ALT_11, 0, SlotKind::Terminal(TerminalId(20))),
-        Slot::new(&ALT_11, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_11, 0, SlotKind::Terminal(TerminalId(19))),
+        Slot::new(&ALT_11, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_11, 2, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_11, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_11, 4, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_11, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_11, 4, SlotKind::Terminal(TerminalId(15))),
         Slot::new(&ALT_11, 5, SlotKind::End),
-        Slot::new(&ALT_12, 0, SlotKind::Terminal(TerminalId(21))),
-        Slot::new(&ALT_12, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_12, 0, SlotKind::Terminal(TerminalId(20))),
+        Slot::new(&ALT_12, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_12, 2, SlotKind::Nonterminal(NonterminalId(15))),
-        Slot::new(&ALT_12, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_12, 4, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_12, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_12, 4, SlotKind::Terminal(TerminalId(15))),
         Slot::new(&ALT_12, 5, SlotKind::End),
-        Slot::new(&ALT_13, 0, SlotKind::Terminal(TerminalId(22))),
-        Slot::new(&ALT_13, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_13, 2, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_13, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_13, 0, SlotKind::Terminal(TerminalId(21))),
+        Slot::new(&ALT_13, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_13, 2, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_13, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_13, 4, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_13, 5, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_13, 6, SlotKind::Terminal(TerminalId(13))),
-        Slot::new(&ALT_13, 7, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_13, 5, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_13, 6, SlotKind::Terminal(TerminalId(12))),
+        Slot::new(&ALT_13, 7, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_13, 8, SlotKind::Nonterminal(NonterminalId(4))),
         Slot::new(&ALT_13, 9, SlotKind::End),
         Slot::new(&ALT_14, 0, SlotKind::Nonterminal(NonterminalId(5))),
         Slot::new(&ALT_14, 1, SlotKind::End),
-        Slot::new(&ALT_15, 0, SlotKind::Terminal(TerminalId(8))),
-        Slot::new(&ALT_15, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_15, 0, SlotKind::Terminal(TerminalId(7))),
+        Slot::new(&ALT_15, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_15, 2, SlotKind::Nonterminal(NonterminalId(7))),
-        Slot::new(&ALT_15, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_15, 4, SlotKind::Terminal(TerminalId(9))),
+        Slot::new(&ALT_15, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_15, 4, SlotKind::Terminal(TerminalId(8))),
         Slot::new(&ALT_15, 5, SlotKind::End),
         Slot::new(&ALT_16, 0, SlotKind::Nonterminal(NonterminalId(6))),
-        Slot::new(&ALT_16, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_16, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_16, 2, SlotKind::Nonterminal(NonterminalId(1))),
         Slot::new(&ALT_16, 3, SlotKind::End),
         Slot::new(&ALT_17, 0, SlotKind::Nonterminal(NonterminalId(1))),
@@ -294,13 +294,13 @@ pub mod data {
         Slot::new(&ALT_18, 0, SlotKind::Nonterminal(NonterminalId(6))),
         Slot::new(&ALT_18, 1, SlotKind::End),
         Slot::new(&ALT_19, 0, SlotKind::End),
-        Slot::new(&ALT_20, 0, SlotKind::Terminal(TerminalId(7))),
-        Slot::new(&ALT_20, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_20, 0, SlotKind::Terminal(TerminalId(6))),
+        Slot::new(&ALT_20, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_20, 2, SlotKind::Terminal(TerminalId(0))),
         Slot::new(&ALT_20, 3, SlotKind::End),
         Slot::new(&ALT_21, 0, SlotKind::End),
         Slot::new(&ALT_22, 0, SlotKind::Nonterminal(NonterminalId(9))),
-        Slot::new(&ALT_22, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_22, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_22, 2, SlotKind::Nonterminal(NonterminalId(2))),
         Slot::new(&ALT_22, 3, SlotKind::End),
         Slot::new(&ALT_23, 0, SlotKind::Nonterminal(NonterminalId(2))),
@@ -309,9 +309,9 @@ pub mod data {
         Slot::new(&ALT_24, 1, SlotKind::End),
         Slot::new(&ALT_25, 0, SlotKind::End),
         Slot::new(&ALT_26, 0, SlotKind::Nonterminal(NonterminalId(11))),
-        Slot::new(&ALT_26, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_26, 2, SlotKind::Terminal(TerminalId(12))),
-        Slot::new(&ALT_26, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_26, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_26, 2, SlotKind::Terminal(TerminalId(11))),
+        Slot::new(&ALT_26, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_26, 4, SlotKind::Terminal(TerminalId(0))),
         Slot::new(&ALT_26, 5, SlotKind::End),
         Slot::new(&ALT_27, 0, SlotKind::Terminal(TerminalId(0))),
@@ -319,26 +319,26 @@ pub mod data {
         Slot::new(&ALT_28, 0, SlotKind::Nonterminal(NonterminalId(11))),
         Slot::new(&ALT_28, 1, SlotKind::End),
         Slot::new(&ALT_29, 0, SlotKind::End),
-        Slot::new(&ALT_30, 0, SlotKind::Terminal(TerminalId(15))),
-        Slot::new(&ALT_30, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_30, 0, SlotKind::Terminal(TerminalId(14))),
+        Slot::new(&ALT_30, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_30, 2, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_30, 3, SlotKind::End),
         Slot::new(&ALT_31, 0, SlotKind::End),
         Slot::new(&ALT_32, 0, SlotKind::Nonterminal(NonterminalId(3))),
         Slot::new(&ALT_32, 1, SlotKind::End),
         Slot::new(&ALT_33, 0, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_33, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_33, 2, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_33, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_33, 2, SlotKind::Terminal(TerminalId(15))),
         Slot::new(&ALT_33, 3, SlotKind::End),
-        Slot::new(&ALT_34, 0, SlotKind::Terminal(TerminalId(16))),
+        Slot::new(&ALT_34, 0, SlotKind::Terminal(TerminalId(15))),
         Slot::new(&ALT_34, 1, SlotKind::End),
         Slot::new(&ALT_35, 0, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_35, 1, SlotKind::End),
         Slot::new(&ALT_36, 0, SlotKind::End),
         Slot::new(&ALT_37, 0, SlotKind::Nonterminal(NonterminalId(16))),
-        Slot::new(&ALT_37, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_37, 2, SlotKind::Terminal(TerminalId(12))),
-        Slot::new(&ALT_37, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_37, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_37, 2, SlotKind::Terminal(TerminalId(11))),
+        Slot::new(&ALT_37, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_37, 4, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_37, 5, SlotKind::End),
         Slot::new(&ALT_38, 0, SlotKind::Nonterminal(NonterminalId(25))),
@@ -346,213 +346,213 @@ pub mod data {
         Slot::new(&ALT_39, 0, SlotKind::Nonterminal(NonterminalId(16))),
         Slot::new(&ALT_39, 1, SlotKind::End),
         Slot::new(&ALT_40, 0, SlotKind::End),
-        Slot::new(&ALT_41, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_41, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_41, 1, SlotKind::Nonterminal(NonterminalId(0))),
-        Slot::new(&ALT_41, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_41, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_41, 3, SlotKind::End),
-        Slot::new(&ALT_42, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_42, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_42, 1, SlotKind::Nonterminal(NonterminalId(1))),
-        Slot::new(&ALT_42, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_42, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_42, 3, SlotKind::End),
-        Slot::new(&ALT_43, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_43, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_43, 1, SlotKind::Nonterminal(NonterminalId(2))),
-        Slot::new(&ALT_43, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_43, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_43, 3, SlotKind::End),
-        Slot::new(&ALT_44, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_44, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_44, 1, SlotKind::Nonterminal(NonterminalId(3))),
-        Slot::new(&ALT_44, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_44, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_44, 3, SlotKind::End),
-        Slot::new(&ALT_45, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_45, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_45, 1, SlotKind::Nonterminal(NonterminalId(4))),
-        Slot::new(&ALT_45, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_45, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_45, 3, SlotKind::End),
-        Slot::new(&ALT_46, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_46, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_46, 1, SlotKind::Nonterminal(NonterminalId(5))),
-        Slot::new(&ALT_46, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_46, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_46, 3, SlotKind::End),
-        Slot::new(&ALT_47, 0, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_47, 0, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_47, 1, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_47, 2, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_47, 2, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_47, 3, SlotKind::End),
         Slot::new(&ALT_48, 0, SlotKind::Condition),
         Slot::new(&ALT_48, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_48, 2, SlotKind::Condition),
-        Slot::new(&ALT_48, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_48, 4, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_48, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_48, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_48, 4, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_48, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_48, 6, SlotKind::Nonterminal(NonterminalId(17))),
-        Slot::new(&ALT_48, 7, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_48, 8, SlotKind::Terminal(TerminalId(13))),
+        Slot::new(&ALT_48, 7, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_48, 8, SlotKind::Terminal(TerminalId(12))),
         Slot::new(&ALT_48, 9, SlotKind::Return),
         Slot::new(&ALT_48, 10, SlotKind::End),
         Slot::new(&ALT_49, 0, SlotKind::Condition),
         Slot::new(&ALT_49, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_49, 2, SlotKind::Condition),
-        Slot::new(&ALT_49, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_49, 4, SlotKind::Terminal(TerminalId(23))),
-        Slot::new(&ALT_49, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_49, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_49, 4, SlotKind::Terminal(TerminalId(22))),
+        Slot::new(&ALT_49, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_49, 6, SlotKind::Terminal(TerminalId(0))),
         Slot::new(&ALT_49, 7, SlotKind::Return),
         Slot::new(&ALT_49, 8, SlotKind::End),
-        Slot::new(&ALT_50, 0, SlotKind::Terminal(TerminalId(24))),
+        Slot::new(&ALT_50, 0, SlotKind::Terminal(TerminalId(23))),
         Slot::new(&ALT_50, 1, SlotKind::Return),
         Slot::new(&ALT_50, 2, SlotKind::End),
-        Slot::new(&ALT_51, 0, SlotKind::Terminal(TerminalId(25))),
+        Slot::new(&ALT_51, 0, SlotKind::Terminal(TerminalId(24))),
         Slot::new(&ALT_51, 1, SlotKind::Return),
         Slot::new(&ALT_51, 2, SlotKind::End),
-        Slot::new(&ALT_52, 0, SlotKind::Terminal(TerminalId(26))),
+        Slot::new(&ALT_52, 0, SlotKind::Terminal(TerminalId(25))),
         Slot::new(&ALT_52, 1, SlotKind::Return),
         Slot::new(&ALT_52, 2, SlotKind::End),
-        Slot::new(&ALT_53, 0, SlotKind::Terminal(TerminalId(27))),
+        Slot::new(&ALT_53, 0, SlotKind::Terminal(TerminalId(26))),
         Slot::new(&ALT_53, 1, SlotKind::Return),
         Slot::new(&ALT_53, 2, SlotKind::End),
-        Slot::new(&ALT_54, 0, SlotKind::Terminal(TerminalId(3))),
+        Slot::new(&ALT_54, 0, SlotKind::Terminal(TerminalId(2))),
         Slot::new(&ALT_54, 1, SlotKind::Return),
         Slot::new(&ALT_54, 2, SlotKind::End),
-        Slot::new(&ALT_55, 0, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_55, 0, SlotKind::Terminal(TerminalId(3))),
         Slot::new(&ALT_55, 1, SlotKind::Return),
         Slot::new(&ALT_55, 2, SlotKind::End),
         Slot::new(&ALT_56, 0, SlotKind::Terminal(TerminalId(0))),
         Slot::new(&ALT_56, 1, SlotKind::Return),
         Slot::new(&ALT_56, 2, SlotKind::End),
-        Slot::new(&ALT_57, 0, SlotKind::Terminal(TerminalId(11))),
-        Slot::new(&ALT_57, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_57, 0, SlotKind::Terminal(TerminalId(10))),
+        Slot::new(&ALT_57, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_57, 2, SlotKind::Nonterminal(NonterminalId(25))),
-        Slot::new(&ALT_57, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_57, 4, SlotKind::Terminal(TerminalId(13))),
+        Slot::new(&ALT_57, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_57, 4, SlotKind::Terminal(TerminalId(12))),
         Slot::new(&ALT_57, 5, SlotKind::Return),
         Slot::new(&ALT_57, 6, SlotKind::End),
-        Slot::new(&ALT_58, 0, SlotKind::Terminal(TerminalId(28))),
-        Slot::new(&ALT_58, 1, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_58, 2, SlotKind::Terminal(TerminalId(23))),
-        Slot::new(&ALT_58, 3, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_58, 0, SlotKind::Terminal(TerminalId(27))),
+        Slot::new(&ALT_58, 1, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_58, 2, SlotKind::Terminal(TerminalId(22))),
+        Slot::new(&ALT_58, 3, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_58, 4, SlotKind::Terminal(TerminalId(0))),
         Slot::new(&ALT_58, 5, SlotKind::Return),
         Slot::new(&ALT_58, 6, SlotKind::End),
-        Slot::new(&ALT_59, 0, SlotKind::Terminal(TerminalId(29))),
-        Slot::new(&ALT_59, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_59, 0, SlotKind::Terminal(TerminalId(28))),
+        Slot::new(&ALT_59, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_59, 2, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_59, 3, SlotKind::Return),
         Slot::new(&ALT_59, 4, SlotKind::End),
-        Slot::new(&ALT_60, 0, SlotKind::Terminal(TerminalId(30))),
-        Slot::new(&ALT_60, 1, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_60, 0, SlotKind::Terminal(TerminalId(29))),
+        Slot::new(&ALT_60, 1, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_60, 2, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_60, 3, SlotKind::Return),
         Slot::new(&ALT_60, 4, SlotKind::End),
         Slot::new(&ALT_61, 0, SlotKind::Condition),
         Slot::new(&ALT_61, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_61, 2, SlotKind::Condition),
-        Slot::new(&ALT_61, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_61, 4, SlotKind::Terminal(TerminalId(31))),
-        Slot::new(&ALT_61, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_61, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_61, 4, SlotKind::Terminal(TerminalId(30))),
+        Slot::new(&ALT_61, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_61, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_61, 7, SlotKind::Return),
         Slot::new(&ALT_61, 8, SlotKind::End),
         Slot::new(&ALT_62, 0, SlotKind::Condition),
         Slot::new(&ALT_62, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_62, 2, SlotKind::Condition),
-        Slot::new(&ALT_62, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_62, 4, SlotKind::Terminal(TerminalId(32))),
-        Slot::new(&ALT_62, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_62, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_62, 4, SlotKind::Terminal(TerminalId(31))),
+        Slot::new(&ALT_62, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_62, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_62, 7, SlotKind::Return),
         Slot::new(&ALT_62, 8, SlotKind::End),
         Slot::new(&ALT_63, 0, SlotKind::Condition),
         Slot::new(&ALT_63, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_63, 2, SlotKind::Condition),
-        Slot::new(&ALT_63, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_63, 4, SlotKind::Terminal(TerminalId(33))),
-        Slot::new(&ALT_63, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_63, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_63, 4, SlotKind::Terminal(TerminalId(32))),
+        Slot::new(&ALT_63, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_63, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_63, 7, SlotKind::Return),
         Slot::new(&ALT_63, 8, SlotKind::End),
         Slot::new(&ALT_64, 0, SlotKind::Condition),
         Slot::new(&ALT_64, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_64, 2, SlotKind::Condition),
-        Slot::new(&ALT_64, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_64, 4, SlotKind::Terminal(TerminalId(30))),
-        Slot::new(&ALT_64, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_64, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_64, 4, SlotKind::Terminal(TerminalId(29))),
+        Slot::new(&ALT_64, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_64, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_64, 7, SlotKind::Return),
         Slot::new(&ALT_64, 8, SlotKind::End),
         Slot::new(&ALT_65, 0, SlotKind::Condition),
         Slot::new(&ALT_65, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_65, 2, SlotKind::Condition),
-        Slot::new(&ALT_65, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_65, 4, SlotKind::Terminal(TerminalId(34))),
-        Slot::new(&ALT_65, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_65, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_65, 4, SlotKind::Terminal(TerminalId(33))),
+        Slot::new(&ALT_65, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_65, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_65, 7, SlotKind::Return),
         Slot::new(&ALT_65, 8, SlotKind::End),
         Slot::new(&ALT_66, 0, SlotKind::Condition),
         Slot::new(&ALT_66, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_66, 2, SlotKind::Condition),
-        Slot::new(&ALT_66, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_66, 4, SlotKind::Terminal(TerminalId(35))),
-        Slot::new(&ALT_66, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_66, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_66, 4, SlotKind::Terminal(TerminalId(34))),
+        Slot::new(&ALT_66, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_66, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_66, 7, SlotKind::Return),
         Slot::new(&ALT_66, 8, SlotKind::End),
         Slot::new(&ALT_67, 0, SlotKind::Condition),
         Slot::new(&ALT_67, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_67, 2, SlotKind::Condition),
-        Slot::new(&ALT_67, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_67, 4, SlotKind::Terminal(TerminalId(7))),
-        Slot::new(&ALT_67, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_67, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_67, 4, SlotKind::Terminal(TerminalId(6))),
+        Slot::new(&ALT_67, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_67, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_67, 7, SlotKind::Return),
         Slot::new(&ALT_67, 8, SlotKind::End),
         Slot::new(&ALT_68, 0, SlotKind::Condition),
         Slot::new(&ALT_68, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_68, 2, SlotKind::Condition),
-        Slot::new(&ALT_68, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_68, 4, SlotKind::Terminal(TerminalId(36))),
-        Slot::new(&ALT_68, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_68, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_68, 4, SlotKind::Terminal(TerminalId(35))),
+        Slot::new(&ALT_68, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_68, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_68, 7, SlotKind::Return),
         Slot::new(&ALT_68, 8, SlotKind::End),
         Slot::new(&ALT_69, 0, SlotKind::Condition),
         Slot::new(&ALT_69, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_69, 2, SlotKind::Condition),
-        Slot::new(&ALT_69, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_69, 4, SlotKind::Terminal(TerminalId(37))),
-        Slot::new(&ALT_69, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_69, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_69, 4, SlotKind::Terminal(TerminalId(36))),
+        Slot::new(&ALT_69, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_69, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_69, 7, SlotKind::Return),
         Slot::new(&ALT_69, 8, SlotKind::End),
         Slot::new(&ALT_70, 0, SlotKind::Condition),
         Slot::new(&ALT_70, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_70, 2, SlotKind::Condition),
-        Slot::new(&ALT_70, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_70, 4, SlotKind::Terminal(TerminalId(38))),
-        Slot::new(&ALT_70, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_70, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_70, 4, SlotKind::Terminal(TerminalId(37))),
+        Slot::new(&ALT_70, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_70, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_70, 7, SlotKind::Return),
         Slot::new(&ALT_70, 8, SlotKind::End),
         Slot::new(&ALT_71, 0, SlotKind::Condition),
         Slot::new(&ALT_71, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_71, 2, SlotKind::Condition),
-        Slot::new(&ALT_71, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_71, 4, SlotKind::Terminal(TerminalId(39))),
-        Slot::new(&ALT_71, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_71, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_71, 4, SlotKind::Terminal(TerminalId(38))),
+        Slot::new(&ALT_71, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_71, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_71, 7, SlotKind::Return),
         Slot::new(&ALT_71, 8, SlotKind::End),
         Slot::new(&ALT_72, 0, SlotKind::Condition),
         Slot::new(&ALT_72, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_72, 2, SlotKind::Condition),
-        Slot::new(&ALT_72, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_72, 4, SlotKind::Terminal(TerminalId(40))),
-        Slot::new(&ALT_72, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_72, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_72, 4, SlotKind::Terminal(TerminalId(39))),
+        Slot::new(&ALT_72, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_72, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_72, 7, SlotKind::Return),
         Slot::new(&ALT_72, 8, SlotKind::End),
         Slot::new(&ALT_73, 0, SlotKind::Condition),
         Slot::new(&ALT_73, 1, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_73, 2, SlotKind::Condition),
-        Slot::new(&ALT_73, 3, SlotKind::Terminal(TerminalId(5))),
-        Slot::new(&ALT_73, 4, SlotKind::Terminal(TerminalId(15))),
-        Slot::new(&ALT_73, 5, SlotKind::Terminal(TerminalId(5))),
+        Slot::new(&ALT_73, 3, SlotKind::Terminal(TerminalId(4))),
+        Slot::new(&ALT_73, 4, SlotKind::Terminal(TerminalId(14))),
+        Slot::new(&ALT_73, 5, SlotKind::Terminal(TerminalId(4))),
         Slot::new(&ALT_73, 6, SlotKind::Nonterminal(NonterminalId(25))),
         Slot::new(&ALT_73, 7, SlotKind::Return),
         Slot::new(&ALT_73, 8, SlotKind::End),
@@ -642,7 +642,7 @@ pub mod data {
             "Layout",
             "\")\"",
             "Layout",
-            "Statement !>>> Else",
+            "Statement !>>> \"else\"",
         ],
     );
     static ALT_10: Alternative = Alternative::new(
@@ -1124,7 +1124,6 @@ pub mod data {
     pub(crate) static TERMINAL_FIRST_CHARS: [CharSet; 44] = [
         CharSet::new(0x7fffffe87fffffe0000000000000000, &[]),
         CharSet::new(0xddc26a000000000000000000000000, &[]),
-        CharSet::new(0x20000000000000000000000000, &[]),
         CharSet::new(0x3ff000000000000, &[]),
         CharSet::new(0x400000000, &[]),
         CharSet::new(
@@ -1170,6 +1169,7 @@ pub mod data {
         CharSet::new(0x2000000000000000000000000, &[]),
         CharSet::new(0x8000000000000000000000000000, &[]),
         CharSet::new(0x7fffffe87fffffe03ff000000000000, &[]),
+        CharSet::new(0x20000000000000000000000000, &[]),
         CharSet::new(
             0xffffffffffffffffffffffffffffffff,
             &[CharRange {
@@ -1181,72 +1181,72 @@ pub mod data {
     ];
     // Program { Layout, EOF }
     pub static FOLLOW_SET_PROGRAM: TerminalSet =
-        TerminalSet::new(0, &[TerminalId(5), TerminalId(43)]);
+        TerminalSet::new(0, &[TerminalId(4), TerminalId(43)]);
     // Declaration { Id, Number, String, Layout, "class", "{", "}", "fun", "(", "var", "for",
     // "if", "print", "return", "while", "true", "false", "nil", "this", "super", "!", "-", EOF }
     pub static FOLLOW_SET_DECLARATION: TerminalSet = TerminalSet::new(
         1,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
             TerminalId(5),
-            TerminalId(6),
+            TerminalId(7),
             TerminalId(8),
             TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(16),
             TerminalId(17),
-            TerminalId(18),
+            TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
     // Declaration : . [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
     // Layout "{" Layout Star_1 Layout "}" !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_DECLARATION_ALT0_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Declaration : . [0-9 A-Z _ a-z] !<< "fun" !>> [0-9 A-Z _ a-z] Layout Function !>> { [0-9
     // A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_DECLARATION_ALT1_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Function { Id, Number, String, Layout, "class", "{", "}", "fun", "(", "var", "for", "if",
     // "print", "return", "while", "true", "false", "nil", "this", "super", "!", "-", EOF }
     pub static FOLLOW_SET_FUNCTION: TerminalSet = TerminalSet::new(
         1,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
             TerminalId(5),
-            TerminalId(6),
+            TerminalId(7),
             TerminalId(8),
             TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(16),
             TerminalId(17),
-            TerminalId(18),
+            TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
@@ -1256,35 +1256,35 @@ pub mod data {
         3,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
             TerminalId(5),
-            TerminalId(6),
+            TerminalId(7),
             TerminalId(8),
             TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(15),
             TerminalId(16),
             TerminalId(17),
-            TerminalId(18),
+            TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
     // VarDecl : . [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 Layout
     // ";" !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_VAR_DECL_ALT0_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement { Id, Number, String, Layout, "class", "{", "}", "fun", "(", "var", "for", "if",
     // "else", "print", "return", "while", "true", "false", "nil", "this", "super", "!", "-", EOF
     // }
@@ -1292,65 +1292,65 @@ pub mod data {
         4,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
             TerminalId(5),
-            TerminalId(6),
+            TerminalId(7),
             TerminalId(8),
             TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(16),
             TerminalId(17),
             TerminalId(18),
             TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
     // Statement : . [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
     // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT1_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
-    // Layout ")" Layout Statement !>>> Else !>> { [0-9 A-Z _ a-z] }
+    // Layout ")" Layout Statement !>>> "else"_kw_restriction !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT2_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
-    // ")" Layout . Statement !>>> Else !>>> { Else }
+    // ")" Layout . Statement !>>> "else"_kw_restriction !>>> { "else"_kw_restriction }
     pub static LAYOUT_AWARE_FOLLOW_RESTRICTION_STATEMENT_ALT2_POS8: TerminalSet =
-        TerminalSet::new(5, &[TerminalId(2)]);
+        TerminalSet::new(5, &[TerminalId(41)]);
     // Statement : . [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
     // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
     // Statement !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT3_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
     // ")" Layout Statement Layout . [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
     // Statement !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT3_POS10: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement : . [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout ";"
     // !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT4_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement : . [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 Layout ";" !>>
     // { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT5_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Statement : . [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0)
     // Layout ")" Layout Statement !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_STATEMENT_ALT6_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Block { Id, Number, String, Layout, "class", "{", "}", "fun", "(", "var", "for", "if",
     // "else", "print", "return", "while", "true", "false", "nil", "this", "super", "!", "-", EOF
     // }
@@ -1358,28 +1358,28 @@ pub mod data {
         4,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
             TerminalId(5),
-            TerminalId(6),
+            TerminalId(7),
             TerminalId(8),
             TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(16),
             TerminalId(17),
             TerminalId(18),
             TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
@@ -1388,14 +1388,15 @@ pub mod data {
     pub static FOLLOW_SET_EXPR: TerminalSet = TerminalSet::new(
         6,
         &[
-            TerminalId(5),
-            TerminalId(7),
+            TerminalId(4),
+            TerminalId(6),
+            TerminalId(10),
             TerminalId(11),
             TerminalId(12),
-            TerminalId(13),
+            TerminalId(14),
             TerminalId(15),
-            TerminalId(16),
-            TerminalId(23),
+            TerminalId(22),
+            TerminalId(29),
             TerminalId(30),
             TerminalId(31),
             TerminalId(32),
@@ -1406,116 +1407,115 @@ pub mod data {
             TerminalId(37),
             TerminalId(38),
             TerminalId(39),
-            TerminalId(40),
             TerminalId(43),
         ],
     );
     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "true" !>> [0-9 A-Z _ a-z] return 0 !>> { [0-9 A-Z _
     // a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT2_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "false" !>> [0-9 A-Z _ a-z] return 0 !>> { [0-9 A-Z _
     // a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT3_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "nil" !>> [0-9 A-Z _ a-z] return 0 !>> { [0-9 A-Z _
     // a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT4_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "this" !>> [0-9 A-Z _ a-z] return 0 !>> { [0-9 A-Z _
     // a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT5_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Expr(p: i32) : . [0-9 A-Z _ a-z] !<< "super" !>> [0-9 A-Z _ a-z] Layout "." Layout Id
     // return 0 !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT10_POS0: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Expr(p: i32) : [3 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 3)] Layout . [0-9 A-Z _ a-z]
     // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3 !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT23_POS4: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Expr(p: i32) : [2 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 2)] Layout . [0-9 A-Z _ a-z]
     // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2 !>> { [0-9 A-Z _ a-z] }
     pub static FOLLOW_RESTRICTION_EXPR_ALT24_POS4: TerminalSet =
-        TerminalSet::new(2, &[TerminalId(41)]);
+        TerminalSet::new(2, &[TerminalId(40)]);
     // Plus_0 { Id, Number, String, Layout, "class", "{", "}", "fun", "(", "var", "for", "if",
     // "print", "return", "while", "true", "false", "nil", "this", "super", "!", "-", EOF }
     pub static FOLLOW_SET_PLUS_0: TerminalSet = TerminalSet::new(
         1,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
             TerminalId(5),
-            TerminalId(6),
+            TerminalId(7),
             TerminalId(8),
             TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(16),
             TerminalId(17),
-            TerminalId(18),
+            TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
     // Star_0 { Layout, "}", EOF }
     pub static FOLLOW_SET_STAR_0: TerminalSet =
-        TerminalSet::new(7, &[TerminalId(5), TerminalId(9), TerminalId(43)]);
+        TerminalSet::new(7, &[TerminalId(4), TerminalId(8), TerminalId(43)]);
     // Opt_0 { Layout, "{", EOF }
     pub static FOLLOW_SET_OPT_0: TerminalSet =
-        TerminalSet::new(8, &[TerminalId(5), TerminalId(8), TerminalId(43)]);
+        TerminalSet::new(8, &[TerminalId(4), TerminalId(7), TerminalId(43)]);
     // Plus_1 { Id, Layout, "}", EOF }
     pub static FOLLOW_SET_PLUS_1: TerminalSet = TerminalSet::new(
         9,
-        &[TerminalId(0), TerminalId(5), TerminalId(9), TerminalId(43)],
+        &[TerminalId(0), TerminalId(4), TerminalId(8), TerminalId(43)],
     );
     // Star_1 { Layout, "}", EOF }
     pub static FOLLOW_SET_STAR_1: TerminalSet =
-        TerminalSet::new(7, &[TerminalId(5), TerminalId(9), TerminalId(43)]);
+        TerminalSet::new(7, &[TerminalId(4), TerminalId(8), TerminalId(43)]);
     // Plus_2 { Layout, ",", ")", EOF }
     pub static FOLLOW_SET_PLUS_2: TerminalSet = TerminalSet::new(
         10,
         &[
-            TerminalId(5),
+            TerminalId(4),
+            TerminalId(11),
             TerminalId(12),
-            TerminalId(13),
             TerminalId(43),
         ],
     );
     // Star_2 { Layout, ")", EOF }
     pub static FOLLOW_SET_STAR_2: TerminalSet =
-        TerminalSet::new(11, &[TerminalId(5), TerminalId(13), TerminalId(43)]);
+        TerminalSet::new(11, &[TerminalId(4), TerminalId(12), TerminalId(43)]);
     // Opt_1 { Layout, ";", EOF }
     pub static FOLLOW_SET_OPT_1: TerminalSet =
-        TerminalSet::new(12, &[TerminalId(5), TerminalId(16), TerminalId(43)]);
+        TerminalSet::new(12, &[TerminalId(4), TerminalId(15), TerminalId(43)]);
     // Alt_0 { Id, Number, String, Layout, "(", ";", "true", "false", "nil", "this", "super",
     // "!", "-", EOF }
     pub static FOLLOW_SET_ALT_0: TerminalSet = TerminalSet::new(
         13,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
-            TerminalId(5),
-            TerminalId(11),
-            TerminalId(16),
+            TerminalId(10),
+            TerminalId(15),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
             TerminalId(43),
         ],
     );
@@ -1523,9 +1523,9 @@ pub mod data {
     pub static FOLLOW_SET_OPT_2: TerminalSet = TerminalSet::new(
         14,
         &[
-            TerminalId(5),
-            TerminalId(13),
-            TerminalId(16),
+            TerminalId(4),
+            TerminalId(12),
+            TerminalId(15),
             TerminalId(43),
         ],
     );
@@ -1533,15 +1533,15 @@ pub mod data {
     pub static FOLLOW_SET_PLUS_3: TerminalSet = TerminalSet::new(
         10,
         &[
-            TerminalId(5),
+            TerminalId(4),
+            TerminalId(11),
             TerminalId(12),
-            TerminalId(13),
             TerminalId(43),
         ],
     );
     // Star_3 { Layout, ")", EOF }
     pub static FOLLOW_SET_STAR_3: TerminalSet =
-        TerminalSet::new(11, &[TerminalId(5), TerminalId(13), TerminalId(43)]);
+        TerminalSet::new(11, &[TerminalId(4), TerminalId(12), TerminalId(43)]);
     // StartProgram { EOF }
     pub static FOLLOW_SET_START_PROGRAM: TerminalSet = TerminalSet::new(15, &[TerminalId(43)]);
     // StartDeclaration { EOF }
@@ -1559,21 +1559,21 @@ pub mod data {
     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0 .
     // Layout "{" Layout Star_1 Layout "}" lookahead { "{" }
     pub static RETURN_SLOT_LOOKAHEAD_DECLARATION_ALT0_POS5: TerminalSet =
-        TerminalSet::new(16, &[TerminalId(8)]);
+        TerminalSet::new(16, &[TerminalId(7)]);
     // Declaration : [0-9 A-Z _ a-z] !<< "class" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_0
     // Layout "{" Layout Star_1 . Layout "}" lookahead { "}" }
     pub static RETURN_SLOT_LOOKAHEAD_DECLARATION_ALT0_POS9: TerminalSet =
-        TerminalSet::new(17, &[TerminalId(9)]);
+        TerminalSet::new(17, &[TerminalId(8)]);
     // Function : Id Layout "(" Layout Star_2 . Layout ")" Layout Block lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_FUNCTION_ALT0_POS5: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // VarDecl : [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 . Layout
     // ";" lookahead { ";" }
     pub static RETURN_SLOT_LOOKAHEAD_VAR_DECL_ALT0_POS5: TerminalSet =
-        TerminalSet::new(19, &[TerminalId(16)]);
+        TerminalSet::new(19, &[TerminalId(15)]);
     // Statement : Expr(0) . Layout ";" lookahead { ";" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT0_POS1: TerminalSet =
-        TerminalSet::new(19, &[TerminalId(16)]);
+        TerminalSet::new(19, &[TerminalId(15)]);
     // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 . Layout
     // Opt_2 Layout ";" Layout Opt_2 Layout ")" Layout Statement lookahead { Id, Number, String,
     // Layout, "(", ";", "true", "false", "nil", "this", "super", "!", "-" }
@@ -1581,124 +1581,124 @@ pub mod data {
         20,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
             TerminalId(4),
-            TerminalId(5),
-            TerminalId(11),
-            TerminalId(16),
+            TerminalId(10),
+            TerminalId(15),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
         ],
     );
     // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
     // Opt_2 . Layout ";" Layout Opt_2 Layout ")" Layout Statement lookahead { ";" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT1_POS7: TerminalSet =
-        TerminalSet::new(19, &[TerminalId(16)]);
+        TerminalSet::new(19, &[TerminalId(15)]);
     // Statement : [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout
     // Opt_2 Layout ";" Layout Opt_2 . Layout ")" Layout Statement lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT1_POS11: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
-    // Layout ")" Layout Statement !>>> Else lookahead { ")" }
+    // Layout ")" Layout Statement !>>> "else"_kw_restriction lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT2_POS5: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
     // Layout ")" Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
     // Statement lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT3_POS5: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // Statement : [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout
     // ")" Layout Statement . Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout
     // Statement lookahead { "else" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT3_POS9: TerminalSet =
-        TerminalSet::new(21, &[TerminalId(19)]);
+        TerminalSet::new(21, &[TerminalId(18)]);
     // Statement : [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) . Layout ";"
     // lookahead { ";" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT4_POS3: TerminalSet =
-        TerminalSet::new(19, &[TerminalId(16)]);
+        TerminalSet::new(19, &[TerminalId(15)]);
     // Statement : [0-9 A-Z _ a-z] !<< "return" !>> [0-9 A-Z _ a-z] Layout Opt_2 . Layout ";"
     // lookahead { ";" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT5_POS3: TerminalSet =
-        TerminalSet::new(19, &[TerminalId(16)]);
+        TerminalSet::new(19, &[TerminalId(15)]);
     // Statement : [0-9 A-Z _ a-z] !<< "while" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) .
     // Layout ")" Layout Statement lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_STATEMENT_ALT6_POS5: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // Block : "{" Layout Star_0 . Layout "}" lookahead { "}" }
     pub static RETURN_SLOT_LOOKAHEAD_BLOCK_ALT0_POS3: TerminalSet =
-        TerminalSet::new(17, &[TerminalId(9)]);
+        TerminalSet::new(17, &[TerminalId(8)]);
     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout
     // Star_3 Layout ")" return 0 lookahead { "(" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT0_POS2: TerminalSet =
-        TerminalSet::new(22, &[TerminalId(11)]);
+        TerminalSet::new(22, &[TerminalId(10)]);
     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) [(l_pr == 0) || (l_pr >= 9)] Layout "(" Layout Star_3
     // . Layout ")" return 0 lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT0_POS7: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // Expr(p: i32) : [9 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 9)] Layout "." Layout Id
     // return 0 lookahead { "." }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT1_POS2: TerminalSet =
-        TerminalSet::new(23, &[TerminalId(23)]);
+        TerminalSet::new(23, &[TerminalId(22)]);
     // Expr(p: i32) : "(" Layout Expr(0) . Layout ")" return 0 lookahead { ")" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT9_POS3: TerminalSet =
-        TerminalSet::new(18, &[TerminalId(13)]);
+        TerminalSet::new(18, &[TerminalId(12)]);
     // Expr(p: i32) : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout "*" Layout
     // Expr(8) return 7 lookahead { "*" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT13_POS2: TerminalSet =
-        TerminalSet::new(24, &[TerminalId(31)]);
+        TerminalSet::new(24, &[TerminalId(30)]);
     // Expr(p: i32) : [7 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 7)] Layout "/" Layout
     // Expr(8) return 7 lookahead { "/" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT14_POS2: TerminalSet =
-        TerminalSet::new(25, &[TerminalId(32)]);
+        TerminalSet::new(25, &[TerminalId(31)]);
     // Expr(p: i32) : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout "+" Layout
     // Expr(7) return 6 lookahead { "+" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT15_POS2: TerminalSet =
-        TerminalSet::new(26, &[TerminalId(33)]);
+        TerminalSet::new(26, &[TerminalId(32)]);
     // Expr(p: i32) : [6 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 6)] Layout "-" Layout
     // Expr(7) return 6 lookahead { "-" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT16_POS2: TerminalSet =
-        TerminalSet::new(27, &[TerminalId(30)]);
+        TerminalSet::new(27, &[TerminalId(29)]);
     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout ">" Layout
     // Expr(6) return 5 lookahead { ">" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT17_POS2: TerminalSet =
-        TerminalSet::new(28, &[TerminalId(34)]);
+        TerminalSet::new(28, &[TerminalId(33)]);
     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout ">=" Layout
     // Expr(6) return 5 lookahead { ">=" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT18_POS2: TerminalSet =
-        TerminalSet::new(29, &[TerminalId(35)]);
+        TerminalSet::new(29, &[TerminalId(34)]);
     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout "<" Layout
     // Expr(6) return 5 lookahead { "<" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT19_POS2: TerminalSet =
-        TerminalSet::new(30, &[TerminalId(7)]);
+        TerminalSet::new(30, &[TerminalId(6)]);
     // Expr(p: i32) : [5 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 5)] Layout "<=" Layout
     // Expr(6) return 5 lookahead { "<=" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT20_POS2: TerminalSet =
-        TerminalSet::new(31, &[TerminalId(36)]);
+        TerminalSet::new(31, &[TerminalId(35)]);
     // Expr(p: i32) : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout "==" Layout
     // Expr(5) return 4 lookahead { "==" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT21_POS2: TerminalSet =
-        TerminalSet::new(32, &[TerminalId(37)]);
+        TerminalSet::new(32, &[TerminalId(36)]);
     // Expr(p: i32) : [4 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 4)] Layout "!=" Layout
     // Expr(5) return 4 lookahead { "!=" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT22_POS2: TerminalSet =
-        TerminalSet::new(33, &[TerminalId(38)]);
+        TerminalSet::new(33, &[TerminalId(37)]);
     // Expr(p: i32) : [3 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 3)] Layout [0-9 A-Z _ a-z]
     // !<< "and" !>> [0-9 A-Z _ a-z] Layout Expr(4) return 3 lookahead { "and" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT23_POS2: TerminalSet =
-        TerminalSet::new(34, &[TerminalId(39)]);
+        TerminalSet::new(34, &[TerminalId(38)]);
     // Expr(p: i32) : [2 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout [0-9 A-Z _ a-z]
     // !<< "or" !>> [0-9 A-Z _ a-z] Layout Expr(3) return 2 lookahead { "or" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT24_POS2: TerminalSet =
-        TerminalSet::new(35, &[TerminalId(40)]);
+        TerminalSet::new(35, &[TerminalId(39)]);
     // Expr(p: i32) : [1 >= p] l_pr=Expr(p) . [(l_pr == 0) || (l_pr >= 2)] Layout "=" Layout
     // Expr(1) return 1 lookahead { "=" }
     pub static RETURN_SLOT_LOOKAHEAD_EXPR_ALT25_POS2: TerminalSet =
-        TerminalSet::new(36, &[TerminalId(15)]);
+        TerminalSet::new(36, &[TerminalId(14)]);
     // Plus_0 : Plus_0 . Layout Declaration lookahead { Id, Number, String, "class", "{", "fun",
     // "(", "var", "for", "if", "print", "return", "while", "true", "false", "nil", "this",
     // "super", "!", "-" }
@@ -1706,25 +1706,25 @@ pub mod data {
         37,
         &[
             TerminalId(0),
+            TerminalId(2),
             TerminalId(3),
-            TerminalId(4),
-            TerminalId(6),
-            TerminalId(8),
+            TerminalId(5),
+            TerminalId(7),
+            TerminalId(9),
             TerminalId(10),
-            TerminalId(11),
-            TerminalId(14),
+            TerminalId(13),
+            TerminalId(16),
             TerminalId(17),
-            TerminalId(18),
+            TerminalId(19),
             TerminalId(20),
             TerminalId(21),
-            TerminalId(22),
+            TerminalId(23),
             TerminalId(24),
             TerminalId(25),
             TerminalId(26),
             TerminalId(27),
             TerminalId(28),
             TerminalId(29),
-            TerminalId(30),
         ],
     );
     // Plus_1 : Plus_1 . Layout Function lookahead { Id }
@@ -1732,73 +1732,73 @@ pub mod data {
         TerminalSet::new(38, &[TerminalId(0)]);
     // Plus_2 : Plus_2 . Layout "," Layout Id lookahead { "," }
     pub static RETURN_SLOT_LOOKAHEAD_PLUS_2_ALT0_POS1: TerminalSet =
-        TerminalSet::new(39, &[TerminalId(12)]);
+        TerminalSet::new(39, &[TerminalId(11)]);
     // Alt_0 : Expr(0) . Layout ";" lookahead { ";" }
     pub static RETURN_SLOT_LOOKAHEAD_ALT_0_ALT1_POS1: TerminalSet =
-        TerminalSet::new(19, &[TerminalId(16)]);
+        TerminalSet::new(19, &[TerminalId(15)]);
     // Plus_3 : Plus_3 . Layout "," Layout Expr(0) lookahead { "," }
     pub static RETURN_SLOT_LOOKAHEAD_PLUS_3_ALT0_POS1: TerminalSet =
-        TerminalSet::new(39, &[TerminalId(12)]);
+        TerminalSet::new(39, &[TerminalId(11)]);
     // Program
     // 0: Star_0
     pub static PREDICTION_PROGRAM: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 0)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 0)];
         // Layout, "!"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 0), (TerminalId(29), 0)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(28), 0)];
         // String, Layout
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(5), 0)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(4), 0)];
         // Layout, "("
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 0), (TerminalId(11), 0)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(10), 0)];
         // Layout, "-"
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(5), 0), (TerminalId(30), 0)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(29), 0)];
         // Number, Layout
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(5), 0)];
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(4), 0)];
         // Id, Layout
-        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(5), 0)];
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(4), 0)];
         // Id, Layout, "class"
         const TERMINALS_8: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(6), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(5), 0)];
         // Id, Layout, "fun", "for", "false"
         const TERMINALS_9: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
-            (TerminalId(5), 0),
-            (TerminalId(10), 0),
-            (TerminalId(17), 0),
-            (TerminalId(25), 0),
+            (TerminalId(4), 0),
+            (TerminalId(9), 0),
+            (TerminalId(16), 0),
+            (TerminalId(24), 0),
         ];
         // Id, Layout, "if"
         const TERMINALS_10: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(18), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(17), 0)];
         // Id, Layout, "nil"
         const TERMINALS_11: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(26), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(25), 0)];
         // Id, Layout, "print"
         const TERMINALS_12: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(20), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(19), 0)];
         // Id, Layout, "return"
         const TERMINALS_13: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(21), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(20), 0)];
         // Id, Layout, "super"
         const TERMINALS_14: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(28), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(27), 0)];
         // Id, Layout, "true", "this"
         const TERMINALS_15: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
-            (TerminalId(5), 0),
-            (TerminalId(24), 0),
-            (TerminalId(27), 0),
+            (TerminalId(4), 0),
+            (TerminalId(23), 0),
+            (TerminalId(26), 0),
         ];
         // Id, Layout, "var"
         const TERMINALS_16: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(14), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(13), 0)];
         // Id, Layout, "while"
         const TERMINALS_17: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 0), (TerminalId(22), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 0), (TerminalId(21), 0)];
         // Layout, "{"
-        const TERMINALS_18: &[(TerminalId, u16)] = &[(TerminalId(5), 0), (TerminalId(8), 0)];
+        const TERMINALS_18: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(7), 0)];
         // Layout, EOF
-        const TERMINALS_19: &[(TerminalId, u16)] = &[(TerminalId(5), 0), (TerminalId(43), 0)];
+        const TERMINALS_19: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(43), 0)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -1942,45 +1942,45 @@ pub mod data {
     // 3: Statement
     pub static PREDICTION_DECLARATION: Prediction = {
         // "!"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(29), 3)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(28), 3)];
         // String
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 3)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(3), 3)];
         // "("
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(11), 3)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(10), 3)];
         // "-"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(30), 3)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(29), 3)];
         // Number
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(3), 3)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(2), 3)];
         // Id
         const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(0), 3)];
         // Id, "class"
-        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(6), 0)];
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(5), 0)];
         // Id, "fun", "for", "false"
         const TERMINALS_8: &[(TerminalId, u16)] = &[
             (TerminalId(0), 3),
-            (TerminalId(10), 1),
-            (TerminalId(17), 3),
-            (TerminalId(25), 3),
+            (TerminalId(9), 1),
+            (TerminalId(16), 3),
+            (TerminalId(24), 3),
         ];
         // Id, "if"
-        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(18), 3)];
+        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(17), 3)];
         // Id, "nil"
-        const TERMINALS_10: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(26), 3)];
+        const TERMINALS_10: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(25), 3)];
         // Id, "print"
-        const TERMINALS_11: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(20), 3)];
+        const TERMINALS_11: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(19), 3)];
         // Id, "return"
-        const TERMINALS_12: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(21), 3)];
+        const TERMINALS_12: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(20), 3)];
         // Id, "super"
-        const TERMINALS_13: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(28), 3)];
+        const TERMINALS_13: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(27), 3)];
         // Id, "true", "this"
         const TERMINALS_14: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 3), (TerminalId(24), 3), (TerminalId(27), 3)];
+            &[(TerminalId(0), 3), (TerminalId(23), 3), (TerminalId(26), 3)];
         // Id, "var"
-        const TERMINALS_15: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(14), 2)];
+        const TERMINALS_15: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(13), 2)];
         // Id, "while"
-        const TERMINALS_16: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(22), 3)];
+        const TERMINALS_16: &[(TerminalId, u16)] = &[(TerminalId(0), 3), (TerminalId(21), 3)];
         // "{"
-        const TERMINALS_17: &[(TerminalId, u16)] = &[(TerminalId(8), 3)];
+        const TERMINALS_17: &[(TerminalId, u16)] = &[(TerminalId(7), 3)];
         Prediction {
             ascii: [
                 &[],
@@ -2260,7 +2260,7 @@ pub mod data {
     // 0: [0-9 A-Z _ a-z] !<< "var" !>> [0-9 A-Z _ a-z] Layout Id Layout Opt_1 Layout ";"
     pub static PREDICTION_VAR_DECL: Prediction = {
         // "var"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(14), 0)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(13), 0)];
         Prediction {
             ascii: [
                 &[],
@@ -2401,7 +2401,7 @@ pub mod data {
     // 1: [0-9 A-Z _ a-z] !<< "for" !>> [0-9 A-Z _ a-z] Layout "(" Layout Alt_0 Layout Opt_2
     // Layout ";" Layout Opt_2 Layout ")" Layout Statement
     // 2: [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout ")"
-    // Layout Statement !>>> Else
+    // Layout Statement !>>> "else"_kw_restriction
     // 3: [0-9 A-Z _ a-z] !<< "if" !>> [0-9 A-Z _ a-z] Layout "(" Layout Expr(0) Layout ")"
     // Layout Statement Layout [0-9 A-Z _ a-z] !<< "else" !>> [0-9 A-Z _ a-z] Layout Statement
     // 4: [0-9 A-Z _ a-z] !<< "print" !>> [0-9 A-Z _ a-z] Layout Expr(0) Layout ";"
@@ -2411,38 +2411,38 @@ pub mod data {
     // 7: Block
     pub static PREDICTION_STATEMENT: Prediction = {
         // "!"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(29), 0)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(28), 0)];
         // String
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 0)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(3), 0)];
         // "("
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(11), 0)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(10), 0)];
         // "-"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(30), 0)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(29), 0)];
         // Number
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(3), 0)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(2), 0)];
         // Id
         const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(0), 0)];
         // Id, "for", "false"
         const TERMINALS_7: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(17), 1), (TerminalId(25), 0)];
+            &[(TerminalId(0), 0), (TerminalId(16), 1), (TerminalId(24), 0)];
         // Id, "if"
         const TERMINALS_8: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(18), 2), (TerminalId(18), 3)];
+            &[(TerminalId(0), 0), (TerminalId(17), 2), (TerminalId(17), 3)];
         // Id, "nil"
-        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(26), 0)];
+        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(25), 0)];
         // Id, "print"
-        const TERMINALS_10: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(20), 4)];
+        const TERMINALS_10: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(19), 4)];
         // Id, "return"
-        const TERMINALS_11: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(21), 5)];
+        const TERMINALS_11: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(20), 5)];
         // Id, "super"
-        const TERMINALS_12: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(28), 0)];
+        const TERMINALS_12: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(27), 0)];
         // Id, "true", "this"
         const TERMINALS_13: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(24), 0), (TerminalId(27), 0)];
+            &[(TerminalId(0), 0), (TerminalId(23), 0), (TerminalId(26), 0)];
         // Id, "while"
-        const TERMINALS_14: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(22), 6)];
+        const TERMINALS_14: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(21), 6)];
         // "{"
-        const TERMINALS_15: &[(TerminalId, u16)] = &[(TerminalId(8), 7)];
+        const TERMINALS_15: &[(TerminalId, u16)] = &[(TerminalId(7), 7)];
         Prediction {
             ascii: [
                 &[],
@@ -2582,7 +2582,7 @@ pub mod data {
     // 0: "{" Layout Star_0 Layout "}"
     pub static PREDICTION_BLOCK: Prediction = {
         // "{"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(8), 0)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(7), 0)];
         Prediction {
             ascii: [
                 &[],
@@ -2751,9 +2751,66 @@ pub mod data {
     pub static PREDICTION_EXPR: Prediction = {
         // "!"
         const TERMINALS_1: &[(TerminalId, u16)] = &[
+            (TerminalId(28), 0),
+            (TerminalId(28), 1),
+            (TerminalId(28), 11),
+            (TerminalId(28), 13),
+            (TerminalId(28), 14),
+            (TerminalId(28), 15),
+            (TerminalId(28), 16),
+            (TerminalId(28), 17),
+            (TerminalId(28), 18),
+            (TerminalId(28), 19),
+            (TerminalId(28), 20),
+            (TerminalId(28), 21),
+            (TerminalId(28), 22),
+            (TerminalId(28), 23),
+            (TerminalId(28), 24),
+            (TerminalId(28), 25),
+        ];
+        // String
+        const TERMINALS_2: &[(TerminalId, u16)] = &[
+            (TerminalId(3), 0),
+            (TerminalId(3), 1),
+            (TerminalId(3), 7),
+            (TerminalId(3), 13),
+            (TerminalId(3), 14),
+            (TerminalId(3), 15),
+            (TerminalId(3), 16),
+            (TerminalId(3), 17),
+            (TerminalId(3), 18),
+            (TerminalId(3), 19),
+            (TerminalId(3), 20),
+            (TerminalId(3), 21),
+            (TerminalId(3), 22),
+            (TerminalId(3), 23),
+            (TerminalId(3), 24),
+            (TerminalId(3), 25),
+        ];
+        // "("
+        const TERMINALS_3: &[(TerminalId, u16)] = &[
+            (TerminalId(10), 0),
+            (TerminalId(10), 1),
+            (TerminalId(10), 9),
+            (TerminalId(10), 13),
+            (TerminalId(10), 14),
+            (TerminalId(10), 15),
+            (TerminalId(10), 16),
+            (TerminalId(10), 17),
+            (TerminalId(10), 18),
+            (TerminalId(10), 19),
+            (TerminalId(10), 20),
+            (TerminalId(10), 21),
+            (TerminalId(10), 22),
+            (TerminalId(10), 23),
+            (TerminalId(10), 24),
+            (TerminalId(10), 25),
+        ];
+        // "-"
+        const TERMINALS_4: &[(TerminalId, u16)] = &[
             (TerminalId(29), 0),
             (TerminalId(29), 1),
-            (TerminalId(29), 11),
+            (TerminalId(29), 12),
             (TerminalId(29), 13),
             (TerminalId(29), 14),
             (TerminalId(29), 15),
@@ -2768,81 +2825,24 @@ pub mod data {
             (TerminalId(29), 24),
             (TerminalId(29), 25),
         ];
-        // String
-        const TERMINALS_2: &[(TerminalId, u16)] = &[
-            (TerminalId(4), 0),
-            (TerminalId(4), 1),
-            (TerminalId(4), 7),
-            (TerminalId(4), 13),
-            (TerminalId(4), 14),
-            (TerminalId(4), 15),
-            (TerminalId(4), 16),
-            (TerminalId(4), 17),
-            (TerminalId(4), 18),
-            (TerminalId(4), 19),
-            (TerminalId(4), 20),
-            (TerminalId(4), 21),
-            (TerminalId(4), 22),
-            (TerminalId(4), 23),
-            (TerminalId(4), 24),
-            (TerminalId(4), 25),
-        ];
-        // "("
-        const TERMINALS_3: &[(TerminalId, u16)] = &[
-            (TerminalId(11), 0),
-            (TerminalId(11), 1),
-            (TerminalId(11), 9),
-            (TerminalId(11), 13),
-            (TerminalId(11), 14),
-            (TerminalId(11), 15),
-            (TerminalId(11), 16),
-            (TerminalId(11), 17),
-            (TerminalId(11), 18),
-            (TerminalId(11), 19),
-            (TerminalId(11), 20),
-            (TerminalId(11), 21),
-            (TerminalId(11), 22),
-            (TerminalId(11), 23),
-            (TerminalId(11), 24),
-            (TerminalId(11), 25),
-        ];
-        // "-"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[
-            (TerminalId(30), 0),
-            (TerminalId(30), 1),
-            (TerminalId(30), 12),
-            (TerminalId(30), 13),
-            (TerminalId(30), 14),
-            (TerminalId(30), 15),
-            (TerminalId(30), 16),
-            (TerminalId(30), 17),
-            (TerminalId(30), 18),
-            (TerminalId(30), 19),
-            (TerminalId(30), 20),
-            (TerminalId(30), 21),
-            (TerminalId(30), 22),
-            (TerminalId(30), 23),
-            (TerminalId(30), 24),
-            (TerminalId(30), 25),
-        ];
         // Number
         const TERMINALS_5: &[(TerminalId, u16)] = &[
-            (TerminalId(3), 0),
-            (TerminalId(3), 1),
-            (TerminalId(3), 6),
-            (TerminalId(3), 13),
-            (TerminalId(3), 14),
-            (TerminalId(3), 15),
-            (TerminalId(3), 16),
-            (TerminalId(3), 17),
-            (TerminalId(3), 18),
-            (TerminalId(3), 19),
-            (TerminalId(3), 20),
-            (TerminalId(3), 21),
-            (TerminalId(3), 22),
-            (TerminalId(3), 23),
-            (TerminalId(3), 24),
-            (TerminalId(3), 25),
+            (TerminalId(2), 0),
+            (TerminalId(2), 1),
+            (TerminalId(2), 6),
+            (TerminalId(2), 13),
+            (TerminalId(2), 14),
+            (TerminalId(2), 15),
+            (TerminalId(2), 16),
+            (TerminalId(2), 17),
+            (TerminalId(2), 18),
+            (TerminalId(2), 19),
+            (TerminalId(2), 20),
+            (TerminalId(2), 21),
+            (TerminalId(2), 22),
+            (TerminalId(2), 23),
+            (TerminalId(2), 24),
+            (TerminalId(2), 25),
         ];
         // Id
         const TERMINALS_6: &[(TerminalId, u16)] = &[
@@ -2881,22 +2881,22 @@ pub mod data {
             (TerminalId(0), 23),
             (TerminalId(0), 24),
             (TerminalId(0), 25),
-            (TerminalId(25), 0),
-            (TerminalId(25), 1),
-            (TerminalId(25), 3),
-            (TerminalId(25), 13),
-            (TerminalId(25), 14),
-            (TerminalId(25), 15),
-            (TerminalId(25), 16),
-            (TerminalId(25), 17),
-            (TerminalId(25), 18),
-            (TerminalId(25), 19),
-            (TerminalId(25), 20),
-            (TerminalId(25), 21),
-            (TerminalId(25), 22),
-            (TerminalId(25), 23),
-            (TerminalId(25), 24),
-            (TerminalId(25), 25),
+            (TerminalId(24), 0),
+            (TerminalId(24), 1),
+            (TerminalId(24), 3),
+            (TerminalId(24), 13),
+            (TerminalId(24), 14),
+            (TerminalId(24), 15),
+            (TerminalId(24), 16),
+            (TerminalId(24), 17),
+            (TerminalId(24), 18),
+            (TerminalId(24), 19),
+            (TerminalId(24), 20),
+            (TerminalId(24), 21),
+            (TerminalId(24), 22),
+            (TerminalId(24), 23),
+            (TerminalId(24), 24),
+            (TerminalId(24), 25),
         ];
         // Id, "nil"
         const TERMINALS_8: &[(TerminalId, u16)] = &[
@@ -2916,22 +2916,22 @@ pub mod data {
             (TerminalId(0), 23),
             (TerminalId(0), 24),
             (TerminalId(0), 25),
-            (TerminalId(26), 0),
-            (TerminalId(26), 1),
-            (TerminalId(26), 4),
-            (TerminalId(26), 13),
-            (TerminalId(26), 14),
-            (TerminalId(26), 15),
-            (TerminalId(26), 16),
-            (TerminalId(26), 17),
-            (TerminalId(26), 18),
-            (TerminalId(26), 19),
-            (TerminalId(26), 20),
-            (TerminalId(26), 21),
-            (TerminalId(26), 22),
-            (TerminalId(26), 23),
-            (TerminalId(26), 24),
-            (TerminalId(26), 25),
+            (TerminalId(25), 0),
+            (TerminalId(25), 1),
+            (TerminalId(25), 4),
+            (TerminalId(25), 13),
+            (TerminalId(25), 14),
+            (TerminalId(25), 15),
+            (TerminalId(25), 16),
+            (TerminalId(25), 17),
+            (TerminalId(25), 18),
+            (TerminalId(25), 19),
+            (TerminalId(25), 20),
+            (TerminalId(25), 21),
+            (TerminalId(25), 22),
+            (TerminalId(25), 23),
+            (TerminalId(25), 24),
+            (TerminalId(25), 25),
         ];
         // Id, "super"
         const TERMINALS_9: &[(TerminalId, u16)] = &[
@@ -2951,22 +2951,22 @@ pub mod data {
             (TerminalId(0), 23),
             (TerminalId(0), 24),
             (TerminalId(0), 25),
-            (TerminalId(28), 0),
-            (TerminalId(28), 1),
-            (TerminalId(28), 10),
-            (TerminalId(28), 13),
-            (TerminalId(28), 14),
-            (TerminalId(28), 15),
-            (TerminalId(28), 16),
-            (TerminalId(28), 17),
-            (TerminalId(28), 18),
-            (TerminalId(28), 19),
-            (TerminalId(28), 20),
-            (TerminalId(28), 21),
-            (TerminalId(28), 22),
-            (TerminalId(28), 23),
-            (TerminalId(28), 24),
-            (TerminalId(28), 25),
+            (TerminalId(27), 0),
+            (TerminalId(27), 1),
+            (TerminalId(27), 10),
+            (TerminalId(27), 13),
+            (TerminalId(27), 14),
+            (TerminalId(27), 15),
+            (TerminalId(27), 16),
+            (TerminalId(27), 17),
+            (TerminalId(27), 18),
+            (TerminalId(27), 19),
+            (TerminalId(27), 20),
+            (TerminalId(27), 21),
+            (TerminalId(27), 22),
+            (TerminalId(27), 23),
+            (TerminalId(27), 24),
+            (TerminalId(27), 25),
         ];
         // Id, "true", "this"
         const TERMINALS_10: &[(TerminalId, u16)] = &[
@@ -2986,38 +2986,38 @@ pub mod data {
             (TerminalId(0), 23),
             (TerminalId(0), 24),
             (TerminalId(0), 25),
-            (TerminalId(24), 0),
-            (TerminalId(24), 1),
-            (TerminalId(24), 2),
-            (TerminalId(24), 13),
-            (TerminalId(24), 14),
-            (TerminalId(24), 15),
-            (TerminalId(24), 16),
-            (TerminalId(24), 17),
-            (TerminalId(24), 18),
-            (TerminalId(24), 19),
-            (TerminalId(24), 20),
-            (TerminalId(24), 21),
-            (TerminalId(24), 22),
-            (TerminalId(24), 23),
-            (TerminalId(24), 24),
-            (TerminalId(24), 25),
-            (TerminalId(27), 0),
-            (TerminalId(27), 1),
-            (TerminalId(27), 5),
-            (TerminalId(27), 13),
-            (TerminalId(27), 14),
-            (TerminalId(27), 15),
-            (TerminalId(27), 16),
-            (TerminalId(27), 17),
-            (TerminalId(27), 18),
-            (TerminalId(27), 19),
-            (TerminalId(27), 20),
-            (TerminalId(27), 21),
-            (TerminalId(27), 22),
-            (TerminalId(27), 23),
-            (TerminalId(27), 24),
-            (TerminalId(27), 25),
+            (TerminalId(23), 0),
+            (TerminalId(23), 1),
+            (TerminalId(23), 2),
+            (TerminalId(23), 13),
+            (TerminalId(23), 14),
+            (TerminalId(23), 15),
+            (TerminalId(23), 16),
+            (TerminalId(23), 17),
+            (TerminalId(23), 18),
+            (TerminalId(23), 19),
+            (TerminalId(23), 20),
+            (TerminalId(23), 21),
+            (TerminalId(23), 22),
+            (TerminalId(23), 23),
+            (TerminalId(23), 24),
+            (TerminalId(23), 25),
+            (TerminalId(26), 0),
+            (TerminalId(26), 1),
+            (TerminalId(26), 5),
+            (TerminalId(26), 13),
+            (TerminalId(26), 14),
+            (TerminalId(26), 15),
+            (TerminalId(26), 16),
+            (TerminalId(26), 17),
+            (TerminalId(26), 18),
+            (TerminalId(26), 19),
+            (TerminalId(26), 20),
+            (TerminalId(26), 21),
+            (TerminalId(26), 22),
+            (TerminalId(26), 23),
+            (TerminalId(26), 24),
+            (TerminalId(26), 25),
         ];
         Prediction {
             ascii: [
@@ -3159,95 +3159,95 @@ pub mod data {
     // 1: Declaration
     pub static PREDICTION_PLUS_0: Prediction = {
         // "!"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(29), 0), (TerminalId(29), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(28), 0), (TerminalId(28), 1)];
         // String
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(4), 1)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
         // "("
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(11), 0), (TerminalId(11), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(10), 0), (TerminalId(10), 1)];
         // "-"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(30), 0), (TerminalId(30), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(29), 0), (TerminalId(29), 1)];
         // Number
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
         // Id
         const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(0), 1)];
         // Id, "class"
         const TERMINALS_7: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(6), 0),
-            (TerminalId(6), 1),
+            (TerminalId(5), 0),
+            (TerminalId(5), 1),
         ];
         // Id, "fun", "for", "false"
         const TERMINALS_8: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(10), 0),
-            (TerminalId(10), 1),
-            (TerminalId(17), 0),
-            (TerminalId(17), 1),
-            (TerminalId(25), 0),
-            (TerminalId(25), 1),
+            (TerminalId(9), 0),
+            (TerminalId(9), 1),
+            (TerminalId(16), 0),
+            (TerminalId(16), 1),
+            (TerminalId(24), 0),
+            (TerminalId(24), 1),
         ];
         // Id, "if"
         const TERMINALS_9: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(18), 0),
-            (TerminalId(18), 1),
+            (TerminalId(17), 0),
+            (TerminalId(17), 1),
         ];
         // Id, "nil"
         const TERMINALS_10: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(26), 0),
-            (TerminalId(26), 1),
+            (TerminalId(25), 0),
+            (TerminalId(25), 1),
         ];
         // Id, "print"
         const TERMINALS_11: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(20), 0),
-            (TerminalId(20), 1),
+            (TerminalId(19), 0),
+            (TerminalId(19), 1),
         ];
         // Id, "return"
         const TERMINALS_12: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(21), 0),
-            (TerminalId(21), 1),
+            (TerminalId(20), 0),
+            (TerminalId(20), 1),
         ];
         // Id, "super"
         const TERMINALS_13: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(28), 0),
-            (TerminalId(28), 1),
+            (TerminalId(27), 0),
+            (TerminalId(27), 1),
         ];
         // Id, "true", "this"
         const TERMINALS_14: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(24), 0),
-            (TerminalId(24), 1),
-            (TerminalId(27), 0),
-            (TerminalId(27), 1),
+            (TerminalId(23), 0),
+            (TerminalId(23), 1),
+            (TerminalId(26), 0),
+            (TerminalId(26), 1),
         ];
         // Id, "var"
         const TERMINALS_15: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(14), 0),
-            (TerminalId(14), 1),
+            (TerminalId(13), 0),
+            (TerminalId(13), 1),
         ];
         // Id, "while"
         const TERMINALS_16: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(22), 0),
-            (TerminalId(22), 1),
+            (TerminalId(21), 0),
+            (TerminalId(21), 1),
         ];
         // "{"
-        const TERMINALS_17: &[(TerminalId, u16)] = &[(TerminalId(8), 0), (TerminalId(8), 1)];
+        const TERMINALS_17: &[(TerminalId, u16)] = &[(TerminalId(7), 0), (TerminalId(7), 1)];
         Prediction {
             ascii: [
                 &[],
@@ -3388,64 +3388,64 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_STAR_0: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Layout, "!"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(29), 0)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(28), 0)];
         // String, Layout
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(5), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(4), 1)];
         // Layout, "("
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(11), 0)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(10), 0)];
         // Layout, "-"
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(30), 0)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(29), 0)];
         // Number, Layout
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(5), 1)];
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(4), 1)];
         // Id, Layout
-        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(5), 1)];
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(4), 1)];
         // Id, Layout, "class"
         const TERMINALS_8: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(6), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(5), 0)];
         // Id, Layout, "fun", "for", "false"
         const TERMINALS_9: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
-            (TerminalId(5), 1),
-            (TerminalId(10), 0),
-            (TerminalId(17), 0),
-            (TerminalId(25), 0),
+            (TerminalId(4), 1),
+            (TerminalId(9), 0),
+            (TerminalId(16), 0),
+            (TerminalId(24), 0),
         ];
         // Id, Layout, "if"
         const TERMINALS_10: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(18), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(17), 0)];
         // Id, Layout, "nil"
         const TERMINALS_11: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(26), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(25), 0)];
         // Id, Layout, "print"
         const TERMINALS_12: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(20), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(19), 0)];
         // Id, Layout, "return"
         const TERMINALS_13: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(21), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(20), 0)];
         // Id, Layout, "super"
         const TERMINALS_14: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(28), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(27), 0)];
         // Id, Layout, "true", "this"
         const TERMINALS_15: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
-            (TerminalId(5), 1),
-            (TerminalId(24), 0),
-            (TerminalId(27), 0),
+            (TerminalId(4), 1),
+            (TerminalId(23), 0),
+            (TerminalId(26), 0),
         ];
         // Id, Layout, "var"
         const TERMINALS_16: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(14), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(13), 0)];
         // Id, Layout, "while"
         const TERMINALS_17: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(22), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(21), 0)];
         // Layout, "{"
-        const TERMINALS_18: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(8), 0)];
+        const TERMINALS_18: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(7), 0)];
         // Layout, "}"
-        const TERMINALS_19: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(9), 1)];
+        const TERMINALS_19: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(8), 1)];
         // Layout, EOF
-        const TERMINALS_20: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_20: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -3586,13 +3586,13 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_OPT_0: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Layout, "<"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(7), 0)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(6), 0)];
         // Layout, "{"
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(8), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(7), 1)];
         // Layout, EOF
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -3874,13 +3874,13 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_STAR_1: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Id, Layout
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(5), 1)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(4), 1)];
         // Layout, "}"
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(9), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(8), 1)];
         // Layout, EOF
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -4162,13 +4162,13 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_STAR_2: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Layout, ")"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(13), 1)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(12), 1)];
         // Id, Layout
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(5), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(4), 1)];
         // Layout, EOF
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -4309,13 +4309,13 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_OPT_1: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Layout, ";"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(16), 1)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(15), 1)];
         // Layout, "="
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(15), 0)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(14), 0)];
         // Layout, EOF
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -4457,30 +4457,30 @@ pub mod data {
     // 2: ";"
     pub static PREDICTION_ALT_0: Prediction = {
         // "!"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(29), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(28), 1)];
         // String
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(3), 1)];
         // "("
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(11), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(10), 1)];
         // "-"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(30), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(29), 1)];
         // Number
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(3), 1)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(2), 1)];
         // ";"
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(16), 2)];
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(15), 2)];
         // Id
         const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(0), 1)];
         // Id, "false"
-        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(25), 1)];
+        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(24), 1)];
         // Id, "nil"
-        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(26), 1)];
+        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(25), 1)];
         // Id, "super"
-        const TERMINALS_10: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(28), 1)];
+        const TERMINALS_10: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(27), 1)];
         // Id, "true", "this"
         const TERMINALS_11: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 1), (TerminalId(24), 1), (TerminalId(27), 1)];
+            &[(TerminalId(0), 1), (TerminalId(23), 1), (TerminalId(26), 1)];
         // Id, "var"
-        const TERMINALS_12: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(14), 0)];
+        const TERMINALS_12: &[(TerminalId, u16)] = &[(TerminalId(0), 1), (TerminalId(13), 0)];
         Prediction {
             ascii: [
                 &[],
@@ -4621,41 +4621,41 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_OPT_2: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Layout, "!"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(29), 0)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(28), 0)];
         // String, Layout
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(5), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(4), 1)];
         // Layout, "("
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(11), 0)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(10), 0)];
         // Layout, ")"
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(13), 1)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(12), 1)];
         // Layout, "-"
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(30), 0)];
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(29), 0)];
         // Number, Layout
-        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(5), 1)];
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(4), 1)];
         // Layout, ";"
-        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(16), 1)];
+        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(15), 1)];
         // Id, Layout
-        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(5), 1)];
+        const TERMINALS_9: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(4), 1)];
         // Id, Layout, "false"
         const TERMINALS_10: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(25), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(24), 0)];
         // Id, Layout, "nil"
         const TERMINALS_11: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(26), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(25), 0)];
         // Id, Layout, "super"
         const TERMINALS_12: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(28), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(27), 0)];
         // Id, Layout, "true", "this"
         const TERMINALS_13: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
-            (TerminalId(5), 1),
-            (TerminalId(24), 0),
-            (TerminalId(27), 0),
+            (TerminalId(4), 1),
+            (TerminalId(23), 0),
+            (TerminalId(26), 0),
         ];
         // Layout, EOF
-        const TERMINALS_14: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_14: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,
@@ -4796,46 +4796,46 @@ pub mod data {
     // 1: Expr(0)
     pub static PREDICTION_PLUS_3: Prediction = {
         // "!"
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(29), 0), (TerminalId(29), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(28), 0), (TerminalId(28), 1)];
         // String
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(4), 1)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
         // "("
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(11), 0), (TerminalId(11), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(10), 0), (TerminalId(10), 1)];
         // "-"
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(30), 0), (TerminalId(30), 1)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(29), 0), (TerminalId(29), 1)];
         // Number
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(3), 1)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(2), 1)];
         // Id
         const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(0), 1)];
         // Id, "false"
         const TERMINALS_7: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(25), 0),
-            (TerminalId(25), 1),
+            (TerminalId(24), 0),
+            (TerminalId(24), 1),
         ];
         // Id, "nil"
         const TERMINALS_8: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(26), 0),
-            (TerminalId(26), 1),
+            (TerminalId(25), 0),
+            (TerminalId(25), 1),
         ];
         // Id, "super"
         const TERMINALS_9: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(28), 0),
-            (TerminalId(28), 1),
+            (TerminalId(27), 0),
+            (TerminalId(27), 1),
         ];
         // Id, "true", "this"
         const TERMINALS_10: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
             (TerminalId(0), 1),
-            (TerminalId(24), 0),
-            (TerminalId(24), 1),
-            (TerminalId(27), 0),
-            (TerminalId(27), 1),
+            (TerminalId(23), 0),
+            (TerminalId(23), 1),
+            (TerminalId(26), 0),
+            (TerminalId(26), 1),
         ];
         Prediction {
             ascii: [
@@ -4977,39 +4977,39 @@ pub mod data {
     // 1: ()
     pub static PREDICTION_STAR_3: Prediction = {
         // Layout
-        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(5), 1)];
+        const TERMINALS_1: &[(TerminalId, u16)] = &[(TerminalId(4), 1)];
         // Layout, "!"
-        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(29), 0)];
+        const TERMINALS_2: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(28), 0)];
         // String, Layout
-        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(4), 0), (TerminalId(5), 1)];
+        const TERMINALS_3: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(4), 1)];
         // Layout, "("
-        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(11), 0)];
+        const TERMINALS_4: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(10), 0)];
         // Layout, ")"
-        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(13), 1)];
+        const TERMINALS_5: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(12), 1)];
         // Layout, "-"
-        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(30), 0)];
+        const TERMINALS_6: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(29), 0)];
         // Number, Layout
-        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(3), 0), (TerminalId(5), 1)];
+        const TERMINALS_7: &[(TerminalId, u16)] = &[(TerminalId(2), 0), (TerminalId(4), 1)];
         // Id, Layout
-        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(5), 1)];
+        const TERMINALS_8: &[(TerminalId, u16)] = &[(TerminalId(0), 0), (TerminalId(4), 1)];
         // Id, Layout, "false"
         const TERMINALS_9: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(25), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(24), 0)];
         // Id, Layout, "nil"
         const TERMINALS_10: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(26), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(25), 0)];
         // Id, Layout, "super"
         const TERMINALS_11: &[(TerminalId, u16)] =
-            &[(TerminalId(0), 0), (TerminalId(5), 1), (TerminalId(28), 0)];
+            &[(TerminalId(0), 0), (TerminalId(4), 1), (TerminalId(27), 0)];
         // Id, Layout, "true", "this"
         const TERMINALS_12: &[(TerminalId, u16)] = &[
             (TerminalId(0), 0),
-            (TerminalId(5), 1),
-            (TerminalId(24), 0),
-            (TerminalId(27), 0),
+            (TerminalId(4), 1),
+            (TerminalId(23), 0),
+            (TerminalId(26), 0),
         ];
         // Layout, EOF
-        const TERMINALS_13: &[(TerminalId, u16)] = &[(TerminalId(5), 1), (TerminalId(43), 1)];
+        const TERMINALS_13: &[(TerminalId, u16)] = &[(TerminalId(4), 1), (TerminalId(43), 1)];
         Prediction {
             ascii: [
                 TERMINALS_1,

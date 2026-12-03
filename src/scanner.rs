@@ -138,56 +138,56 @@ static MATCH_ANY_FIRST_CHARS: [CharSet; 40] = [
     CharSet::new(0x100000000000, &[]),
 ];
 static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 40] = [
-    BitSet::from_members(&[5, 43]),
+    BitSet::from_members(&[4, 43]),
     BitSet::from_members(&[
-        0, 3, 4, 5, 6, 8, 9, 10, 11, 14, 17, 18, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 43,
+        0, 2, 3, 4, 5, 7, 8, 9, 10, 13, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 43,
+    ]),
+    BitSet::from_members(&[40]),
+    BitSet::from_members(&[
+        0, 2, 3, 4, 5, 7, 8, 9, 10, 13, 15, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 43,
+    ]),
+    BitSet::from_members(&[
+        0, 2, 3, 4, 5, 7, 8, 9, 10, 13, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 43,
     ]),
     BitSet::from_members(&[41]),
     BitSet::from_members(&[
-        0, 3, 4, 5, 6, 8, 9, 10, 11, 14, 16, 17, 18, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 43,
+        4, 6, 10, 11, 12, 14, 15, 22, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 43,
     ]),
-    BitSet::from_members(&[
-        0, 3, 4, 5, 6, 8, 9, 10, 11, 14, 17, 18, 19, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30, 43,
-    ]),
-    BitSet::from_members(&[2]),
-    BitSet::from_members(&[
-        5, 7, 11, 12, 13, 15, 16, 23, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 43,
-    ]),
-    BitSet::from_members(&[5, 9, 43]),
-    BitSet::from_members(&[5, 8, 43]),
-    BitSet::from_members(&[0, 5, 9, 43]),
-    BitSet::from_members(&[5, 12, 13, 43]),
-    BitSet::from_members(&[5, 13, 43]),
-    BitSet::from_members(&[5, 16, 43]),
-    BitSet::from_members(&[0, 3, 4, 5, 11, 16, 24, 25, 26, 27, 28, 29, 30, 43]),
-    BitSet::from_members(&[5, 13, 16, 43]),
+    BitSet::from_members(&[4, 8, 43]),
+    BitSet::from_members(&[4, 7, 43]),
+    BitSet::from_members(&[0, 4, 8, 43]),
+    BitSet::from_members(&[4, 11, 12, 43]),
+    BitSet::from_members(&[4, 12, 43]),
+    BitSet::from_members(&[4, 15, 43]),
+    BitSet::from_members(&[0, 2, 3, 4, 10, 15, 23, 24, 25, 26, 27, 28, 29, 43]),
+    BitSet::from_members(&[4, 12, 15, 43]),
     BitSet::from_members(&[43]),
+    BitSet::from_members(&[7]),
     BitSet::from_members(&[8]),
-    BitSet::from_members(&[9]),
-    BitSet::from_members(&[13]),
-    BitSet::from_members(&[16]),
-    BitSet::from_members(&[0, 3, 4, 5, 11, 16, 24, 25, 26, 27, 28, 29, 30]),
-    BitSet::from_members(&[19]),
-    BitSet::from_members(&[11]),
-    BitSet::from_members(&[23]),
+    BitSet::from_members(&[12]),
+    BitSet::from_members(&[15]),
+    BitSet::from_members(&[0, 2, 3, 4, 10, 15, 23, 24, 25, 26, 27, 28, 29]),
+    BitSet::from_members(&[18]),
+    BitSet::from_members(&[10]),
+    BitSet::from_members(&[22]),
+    BitSet::from_members(&[30]),
     BitSet::from_members(&[31]),
     BitSet::from_members(&[32]),
+    BitSet::from_members(&[29]),
     BitSet::from_members(&[33]),
-    BitSet::from_members(&[30]),
     BitSet::from_members(&[34]),
+    BitSet::from_members(&[6]),
     BitSet::from_members(&[35]),
-    BitSet::from_members(&[7]),
     BitSet::from_members(&[36]),
     BitSet::from_members(&[37]),
     BitSet::from_members(&[38]),
     BitSet::from_members(&[39]),
-    BitSet::from_members(&[40]),
-    BitSet::from_members(&[15]),
+    BitSet::from_members(&[14]),
     BitSet::from_members(&[
-        0, 3, 4, 6, 8, 10, 11, 14, 17, 18, 20, 21, 22, 24, 25, 26, 27, 28, 29, 30,
+        0, 2, 3, 5, 7, 9, 10, 13, 16, 17, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29,
     ]),
     BitSet::from_members(&[0]),
-    BitSet::from_members(&[12]),
+    BitSet::from_members(&[11]),
 ];
 // Indexed by ASCII character. `FIRST_CHAR_MASKS[c]` is a bitset indexed by terminal id, and
 // the bit of a terminal is set if the terminal can begin with the character `c`. It holds
@@ -195,134 +195,134 @@ static MATCH_ANY_MASKS: [BitSet<MATCH_MEMO_WORDS>; 40] = [
 // the terminals of a set that cannot begin with the character at a position, so
 // `match_any_untried` visits only the terminals that can match there.
 static FIRST_CHAR_MASKS: [BitSet<MATCH_MEMO_WORDS>; 128] = [
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5, 29, 38]),
-    BitSet::from_members(&[4, 5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5, 11]),
-    BitSet::from_members(&[5, 13]),
-    BitSet::from_members(&[5, 31]),
-    BitSet::from_members(&[5, 33]),
-    BitSet::from_members(&[5, 12]),
-    BitSet::from_members(&[5, 30]),
-    BitSet::from_members(&[5, 23]),
-    BitSet::from_members(&[5, 32]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[3, 5, 41]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5, 16]),
-    BitSet::from_members(&[5, 7, 36]),
-    BitSet::from_members(&[5, 15, 37]),
-    BitSet::from_members(&[5, 34, 35]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[0, 1, 5, 39, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 1, 5, 6, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 1, 2, 5, 19, 41]),
-    BitSet::from_members(&[0, 1, 5, 10, 17, 25, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 1, 5, 18, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 1, 5, 26, 41]),
-    BitSet::from_members(&[0, 1, 5, 40, 41]),
-    BitSet::from_members(&[0, 1, 5, 20, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 1, 5, 21, 41]),
-    BitSet::from_members(&[0, 1, 5, 28, 41]),
-    BitSet::from_members(&[0, 1, 5, 24, 27, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 1, 5, 14, 41]),
-    BitSet::from_members(&[0, 1, 5, 22, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[0, 5, 41]),
-    BitSet::from_members(&[5, 8]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5, 9]),
-    BitSet::from_members(&[5]),
-    BitSet::from_members(&[5]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4, 28, 37]),
+    BitSet::from_members(&[3, 4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4, 10]),
+    BitSet::from_members(&[4, 12]),
+    BitSet::from_members(&[4, 30]),
+    BitSet::from_members(&[4, 32]),
+    BitSet::from_members(&[4, 11]),
+    BitSet::from_members(&[4, 29]),
+    BitSet::from_members(&[4, 22]),
+    BitSet::from_members(&[4, 31]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[2, 4, 40]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4, 15]),
+    BitSet::from_members(&[4, 6, 35]),
+    BitSet::from_members(&[4, 14, 36]),
+    BitSet::from_members(&[4, 33, 34]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[0, 1, 4, 38, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 1, 4, 5, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 1, 4, 18, 40, 41]),
+    BitSet::from_members(&[0, 1, 4, 9, 16, 24, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 1, 4, 17, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 1, 4, 25, 40]),
+    BitSet::from_members(&[0, 1, 4, 39, 40]),
+    BitSet::from_members(&[0, 1, 4, 19, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 1, 4, 20, 40]),
+    BitSet::from_members(&[0, 1, 4, 27, 40]),
+    BitSet::from_members(&[0, 1, 4, 23, 26, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 1, 4, 13, 40]),
+    BitSet::from_members(&[0, 1, 4, 21, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[0, 4, 40]),
+    BitSet::from_members(&[4, 7]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4, 8]),
+    BitSet::from_members(&[4]),
+    BitSet::from_members(&[4]),
 ];
 // 0: and
 // 1: class
@@ -468,165 +468,172 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
     pub fn match_terminal_1(&self, input_index: u32) -> Option<u32> {
         LITERAL_TRIE.longest_match(self.input, input_index, &LITERAL_SET_1)
     }
-    // Else = else
-    pub fn match_terminal_2(&self, input_index: u32) -> Option<u32> {
-        self.input.match_literal(input_index, b"else")
-    }
     // Number = [0-9]+([.][0-9]+)?
+    pub fn match_terminal_2(&self, input_index: u32) -> Option<u32> {
+        self.scan_dfa_2(input_index, self.input.len())
+    }
+    // String = [\"]![\"]*[\"]
     pub fn match_terminal_3(&self, input_index: u32) -> Option<u32> {
         self.scan_dfa_3(input_index, self.input.len())
     }
-    // String = [\"]![\"]*[\"]
+    // Layout = ([ \t \r \n]|//![\n]*)*
     pub fn match_terminal_4(&self, input_index: u32) -> Option<u32> {
         self.scan_dfa_4(input_index, self.input.len())
     }
-    // Layout = ([ \t \r \n]|//![\n]*)*
-    pub fn match_terminal_5(&self, input_index: u32) -> Option<u32> {
-        self.scan_dfa_5(input_index, self.input.len())
-    }
     // "class" = class
-    pub fn match_terminal_6(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_5(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"class")
     }
     // "<" = <
-    pub fn match_terminal_7(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_6(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"<")
     }
     // "{" = {
-    pub fn match_terminal_8(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_7(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"{")
     }
     // "}" = }
-    pub fn match_terminal_9(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_8(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"}")
     }
     // "fun" = fun
-    pub fn match_terminal_10(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_9(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"fun")
     }
     // "(" = (
-    pub fn match_terminal_11(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_10(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"(")
     }
     // "," = ,
-    pub fn match_terminal_12(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_11(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b",")
     }
     // ")" = )
-    pub fn match_terminal_13(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_12(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b")")
     }
     // "var" = var
-    pub fn match_terminal_14(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_13(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"var")
     }
     // "=" = =
-    pub fn match_terminal_15(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_14(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"=")
     }
     // ";" = ;
-    pub fn match_terminal_16(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_15(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b";")
     }
     // "for" = for
-    pub fn match_terminal_17(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_16(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"for")
     }
     // "if" = if
-    pub fn match_terminal_18(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_17(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"if")
     }
     // "else" = else
-    pub fn match_terminal_19(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_18(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"else")
     }
     // "print" = print
-    pub fn match_terminal_20(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_19(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"print")
     }
     // "return" = return
-    pub fn match_terminal_21(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_20(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"return")
     }
     // "while" = while
-    pub fn match_terminal_22(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_21(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"while")
     }
     // "." = .
-    pub fn match_terminal_23(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_22(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b".")
     }
     // "true" = true
-    pub fn match_terminal_24(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_23(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"true")
     }
     // "false" = false
-    pub fn match_terminal_25(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_24(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"false")
     }
     // "nil" = nil
-    pub fn match_terminal_26(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_25(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"nil")
     }
     // "this" = this
-    pub fn match_terminal_27(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_26(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"this")
     }
     // "super" = super
-    pub fn match_terminal_28(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_27(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"super")
     }
     // "!" = !
-    pub fn match_terminal_29(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_28(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"!")
     }
     // "-" = -
-    pub fn match_terminal_30(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_29(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"-")
     }
     // "*" = *
-    pub fn match_terminal_31(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_30(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"*")
     }
     // "/" = /
-    pub fn match_terminal_32(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_31(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"/")
     }
     // "+" = +
-    pub fn match_terminal_33(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_32(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"+")
     }
     // ">" = >
-    pub fn match_terminal_34(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_33(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b">")
     }
     // ">=" = >=
-    pub fn match_terminal_35(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_34(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b">=")
     }
     // "<=" = <=
-    pub fn match_terminal_36(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_35(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"<=")
     }
     // "==" = ==
-    pub fn match_terminal_37(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_36(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"==")
     }
     // "!=" = !=
-    pub fn match_terminal_38(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_37(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"!=")
     }
     // "and" = and
-    pub fn match_terminal_39(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_38(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"and")
     }
     // "or" = or
-    pub fn match_terminal_40(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_39(&self, input_index: u32) -> Option<u32> {
         self.input.match_literal(input_index, b"or")
     }
     // [0-9 A-Z _ a-z] = [0-9 A-Z _ a-z]
-    pub fn match_terminal_41(&self, input_index: u32) -> Option<u32> {
+    pub fn match_terminal_40(&self, input_index: u32) -> Option<u32> {
         self.scan_dfa_40(input_index, self.input.len())
+    }
+    // "else"_kw_restriction = [0-9 A-Z _ a-z] !<< else !>> [0-9 A-Z _ a-z]
+    pub fn match_terminal_41(&self, input_index: u32) -> Option<u32> {
+        if input_index > 0 && self.match_terminal_40(input_index - 1).is_some() {
+            return None;
+        }
+        let end = self.input.match_literal(input_index, b"else")?;
+        if self.match_terminal_40(end).is_some() {
+            return None;
+        }
+        Some(end)
     }
     #[inline]
     fn scan_dfa_0(&self, start: u32, end: u32) -> Option<u32> {
@@ -680,7 +687,7 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
         last_accept
     }
     #[inline]
-    fn scan_dfa_3(&self, start: u32, end: u32) -> Option<u32> {
+    fn scan_dfa_2(&self, start: u32, end: u32) -> Option<u32> {
         let mut state: u32 = 0;
         let mut position = start;
         let mut last_accept = None;
@@ -744,7 +751,7 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
         last_accept
     }
     #[inline]
-    fn scan_dfa_4(&self, start: u32, end: u32) -> Option<u32> {
+    fn scan_dfa_3(&self, start: u32, end: u32) -> Option<u32> {
         let mut state: u32 = 0;
         let mut position = start;
         let mut last_accept = None;
@@ -797,7 +804,7 @@ impl<'i, 'arena> LoxScanner<'i, 'arena> {
         last_accept
     }
     #[inline]
-    fn scan_dfa_5(&self, start: u32, end: u32) -> Option<u32> {
+    fn scan_dfa_4(&self, start: u32, end: u32) -> Option<u32> {
         let mut state: u32 = 0;
         let mut position = start;
         let mut last_accept = None;
