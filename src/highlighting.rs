@@ -7,7 +7,7 @@ use iguana_runtime::{
     serde::Serialize,
 };
 
-use crate::parse_tree::{Declaration, Expr, Function, Opt0, ParseTree, Token, TokenKind, VarDecl};
+use crate::parse_tree::{Declaration, Expr, Function, Opt0, ParseTree, Token, TokenKind};
 
 /// The highlight groups of Lox.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -78,6 +78,9 @@ pub fn token_rules(token: Token, input: &Input, highlights: &mut Vec<Highlight<G
                 highlights.push(Highlight::new(comments, Group::Comment));
             }
         }
+        // Id. A name is a variable unless the rule of a node above it gives it
+        // another group, as the rule of a class does in `rules`.
+        TokenKind::T0 => push(Group::Variable),
         // Number
         TokenKind::T2 => push(Group::Number),
         // String
@@ -100,28 +103,10 @@ pub fn rules(node: ParseTree<'_>, input: &Input, highlights: &mut Vec<Highlight<
                 push(id, Group::Type);
             }
         }
-        // A function and its parameters.
-        ParseTree::Function(Function::Alt0 { id_0, ids_4, .. }) => {
-            push(id_0, Group::Function);
-            // `ids` yields every token of the list: the parameters, the
-            // commas, and the layout between them.
-            let parameters = ids_4
-                .ids()
-                .filter(|token| matches!(token.kind, TokenKind::T0));
-            for parameter in parameters {
-                push(&parameter, Group::Variable);
-            }
-        }
-        ParseTree::VarDecl(VarDecl::Alt0 { id, .. }) => push(id, Group::Variable),
-        ParseTree::Expr(expr) => {
-            if let Some(name) = name(expr) {
-                push(name, Group::Variable);
-            }
-            // The call is above its callee in the tree, so its rule runs
-            // later and overrides `Variable`.
-            if let Expr::Alt0 { expr_0: callee, .. } = expr
-                && let Some(name) = name(callee)
-            {
+        ParseTree::Function(Function::Alt0 { id_0, .. }) => push(id_0, Group::Function),
+        // The name that a call ends its callee with.
+        ParseTree::Expr(Expr::Alt0 { expr_0: callee, .. }) => {
+            if let Some(name) = name(callee) {
                 push(name, Group::Function);
             }
         }
